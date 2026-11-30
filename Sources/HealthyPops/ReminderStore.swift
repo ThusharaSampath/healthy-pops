@@ -17,6 +17,11 @@ final class ReminderStore: ObservableObject {
             reminders = LegacyMigration.run()
             save()
         }
+        // Untouched eye break text from 1.4.1 gets the new default lines.
+        if let i = reminders.firstIndex(where: { $0.builtIn == "eyes" && $0.messages == Reminder.oldEyeMessages }) {
+            reminders[i].messages = Reminder.eyeMessages
+            save()
+        }
         // A built-in that went missing (bad data) comes back with its defaults.
         for (i, key) in Reminder.builtInKeys.enumerated() where !reminders.contains(where: { $0.builtIn == key }) {
             if let r = Reminder.builtInDefault(key) {

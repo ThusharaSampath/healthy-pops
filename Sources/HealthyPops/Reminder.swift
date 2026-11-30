@@ -116,7 +116,7 @@ struct Reminder: Codable, Identifiable, Equatable {
     static func builtInDefault(_ key: String) -> Reminder? {
         switch key {
         case "eyes":
-            return Reminder(builtIn: "eyes", title: "Eye break", messages: ["Nothing here to look at."],
+            return Reminder(builtIn: "eyes", title: "Eye break", messages: eyeMessages,
                             symbol: "eye.fill", colorIndex: 0, intervalMinutes: 20, mode: .overlay,
                             toastSeconds: 8, overlaySeconds: 20)
         case "water":
@@ -153,4 +153,18 @@ struct Reminder: Codable, Identifiable, Equatable {
     }
 
     static let builtInKeys = ["eyes", "water", "posture"]
+
+    static let eyeMessages = [
+        "Give your eyes some break, Look 20 feet away",
+        "Your eyeballs filed a complaint. Look 20 feet away. 👀",
+        "Find something far away and stare at it like it owes you money.",
+        "Pixels off, horizon on. 🌄",
+        "Look at a wall, a tree, a cloud. Anything but this.",
+        "Blink like nobody's watching.",
+        "The bugs will still be here in 20 seconds. 🐛",
+        "Window time. Go look out of one. 🪟",
+        "20 seconds, 20 feet. Your eyes say thanks.",
+    ]
+    /// Eye break text before 1.4.2; replaced on load if the user never edited it.
+    static let oldEyeMessages = ["Nothing here to look at."]
 }
