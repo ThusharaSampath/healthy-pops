@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Healthy Pops – Free, Open-Source Health Popups for Mac</title>
-<meta name="description" content="Healthy Pops is a tiny, free-forever, open-source Mac app that helps computer users stay healthy, with built-in popups for 20-20-20 eye breaks, water and posture, plus your own custom reminders. Fork it and make it yours.">
-<meta name="keywords" content="20-20-20 rule app, eye strain Mac, eye break reminder, screen break app macOS, digital eye strain, posture reminder Mac, water reminder Mac, healthy pops, open source health app, free break reminder, developer health app, custom reminders Mac, custom reminder popups, stretch reminder Mac, eye drops reminder, LookAway alternative, free break timer">
+<title>Healthy Pops – Built-in and Custom Health Popups for Mac</title>
+<meta name="description" content="Healthy Pops is a tiny, free-forever, open-source Mac app for healthy-habit popups. Use the built-in ones (eye breaks, water, posture) or make your own, and show each as a quick popup or a full-screen break. Fork it and make it yours.">
+<meta name="keywords" content="health reminders Mac, custom reminder popups, habit reminder Mac, 20-20-20 rule app, eye strain Mac, eye break reminder, screen break app macOS, digital eye strain, posture reminder Mac, water reminder Mac, healthy pops, open source health app, free break reminder, developer health app, custom reminders Mac, custom reminder popups, stretch reminder Mac, eye drops reminder, LookAway alternative, free break timer">
 <link rel="canonical" href="https://healthy-pops.pages.dev/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0b0a24">
@@ -16,16 +16,16 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Healthy Pops">
-<meta property="og:title" content="Healthy Pops – Free, Open-Source Health Popups for Mac">
-<meta property="og:description" content="Tiny popups that keep developers healthy: 20-20-20 eye breaks, water, posture and custom reminders. Quiet during calls. Free and open source.">
+<meta property="og:title" content="Healthy Pops – Built-in and Custom Health Popups for Mac">
+<meta property="og:description" content="Healthy-habit popups for your Mac: built-in eye breaks, water and posture, plus any reminder you make. Popup or full-screen, quiet during calls. Free and open source.">
 <meta property="og:url" content="https://healthy-pops.pages.dev/">
 <meta property="og:image" content="https://healthy-pops.pages.dev/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Healthy Pops reminder below the Mac menu bar">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Healthy Pops – Free, Open-Source Health Popups for Mac">
-<meta name="twitter:description" content="Tiny popups that keep developers healthy: eye breaks, water, posture and custom reminders. Free and open source.">
+<meta name="twitter:title" content="Healthy Pops – Built-in and Custom Health Popups for Mac">
+<meta name="twitter:description" content="Healthy-habit popups for your Mac: built-in ones plus your own, as a quick popup or a full-screen break. Free and open source.">
 <meta name="twitter:image" content="https://healthy-pops.pages.dev/og.jpg">
 
 <script type="application/ld+json">
@@ -34,10 +34,10 @@
   "@type": "SoftwareApplication",
   "name": "Healthy Pops",
   "applicationCategory": "HealthApplication",
-  "applicationSubCategory": "Eye care and break reminder",
+  "applicationSubCategory": "Health reminders",
   "operatingSystem": "macOS 13 or later",
   "softwareVersion": "1.2.1",
-    "description": "A tiny, free and open-source Mac menu bar app with gentle popups that remind you to follow the 20-20-20 rule to reduce eye strain, drink water, straighten your back and anything else you set up. Breaks wait automatically during calls.",
+    "description": "A tiny, free and open-source Mac menu bar app for healthy-habit popups: built-in reminders for eye breaks, water and posture, plus any reminder you create. Each can show as a small popup or a full-screen overlay, and all of them wait automatically during calls.",
   "url": "https://healthy-pops.pages.dev/",
   "downloadUrl": "https://github.com/ThusharaSampath/healthy-pops/releases/latest/download/HealthyPops.dmg",
   "image": "https://healthy-pops.pages.dev/og.jpg",
@@ -53,14 +53,12 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {"@type": "Question", "name": "What is the 20-20-20 rule?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Every 20 minutes of screen time, look at something about 20 feet (6 metres) away for about 20 seconds. It relaxes the eye muscles that stay tense while focusing on a close screen and helps reduce digital eye strain."}},
     {"@type": "Question", "name": "Is Healthy Pops free?",
      "acceptedAnswer": {"@type": "Answer", "text": "Yes, free forever. It is open source under the MIT license, with no account, ads, subscriptions or in-app purchases."}},
     {"@type": "Question", "name": "How can I contribute?",
      "acceptedAnswer": {"@type": "Answer", "text": "Fork the GitHub repository, run ./build.sh --install to build your copy, make your changes and open a pull request. Ideas and bug reports are welcome as issues too."}},
     {"@type": "Question", "name": "Will it interrupt my meetings?",
-     "acceptedAnswer": {"@type": "Answer", "text": "No. While your microphone or camera is in use, or you are sharing your screen in Zoom, breaks and reminders wait and appear shortly after the call ends."}},
+     "acceptedAnswer": {"@type": "Answer", "text": "No. While your microphone or camera is in use, or you are sharing your screen in Zoom, every reminder waits and appears shortly after the call ends."}},
     {"@type": "Question", "name": "Does Healthy Pops collect any data?",
      "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs locally on your Mac and it needs no special permissions. The only network request is an optional check for new versions on GitHub."}},
     {"@type": "Question", "name": "Why does macOS warn me when I first open it?",
@@ -68,7 +66,9 @@
     {"@type": "Question", "name": "Can I change the timings?",
      "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open Settings from the menu bar to change every reminder's interval and length, switch it between a small popup and a full-screen overlay, or turn it off."}},
     {"@type": "Question", "name": "Can I make my own reminders?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open Settings from the menu bar and click New Reminder. Pick a title, messages, icon, colour, how often it appears (measured in screen time) and whether it shows as a small popup or a full-screen overlay."}}
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open Settings from the menu bar and click New Reminder. Pick a title, messages, icon, colour, how often it appears (measured in screen time) and whether it shows as a small popup or a full-screen overlay."}},
+    {"@type": "Question", "name": "What is the 20-20-20 rule?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Every 20 minutes of screen time, look at something about 20 feet (6 metres) away for about 20 seconds. It relaxes the eye muscles that stay tense while focusing on a close screen and helps reduce digital eye strain."}}
   ]
 }
 </script>
@@ -282,6 +282,11 @@
   .code .c { color: var(--faint); }
   code { font: 0.92em ui-monospace, "SF Mono", Menlo, monospace; background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 5px; }
   .code code { background: none; padding: 0; font: inherit; }
+  .desk-stack { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 18px auto 0; padding: 0 16px; text-align: left; }
+  .desk-stack .toast:nth-child(2) { opacity: .9; transform: scale(.97); }
+  .desk-stack .toast:nth-child(3) { opacity: .75; transform: scale(.94); }
+  .desk-done { font-size: 13px; padding: 6px 12px; margin-left: 4px; white-space: nowrap; }
+  @media (max-width: 640px) { .desk-done { display: none; } .desk-stack .toast:nth-child(3) { display: none; } }
   .meta.install { line-height: 1.9; }
   .meta.install code { word-break: break-all; user-select: all; }
   .faq a, .section-head .sub a { color: var(--text); }
@@ -331,10 +336,6 @@
   .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
 
   /* 20-20-20 */
-  .rule { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center; }
-  .rule div { padding: 34px 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--glass); }
-  .rule b { display: block; font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -.04em; margin-bottom: 8px; }
-  .rule span { color: var(--muted); }
 
   /* FAQ */
   .faq { max-width: 760px; margin: 0 auto; }
@@ -367,7 +368,7 @@
     .set-btn { display: none; }
     .set-seg span { padding: 3px 6px; }
     nav a:not(.nav-cta) { display: none; }
-    .grid, .rule { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
     .menubar .left span, .menubar .right .opt { display: none; }
     .desk { height: 300px; }
     .pill { padding: 16px; }
@@ -386,6 +387,7 @@
     <nav aria-label="Main">
       <a class="nav-extra" href="#builtin">Built-in</a>
       <a href="#custom">Custom popups</a>
+      <a class="nav-extra" href="#how">Popup or overlay</a>
       <a class="nav-extra" href="#open-source">Open source</a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/ThusharaSampath/healthy-pops">GitHub</a>
@@ -397,8 +399,8 @@
 <main>
   <div class="wrap hero">
     <a class="eyebrow" href="#open-source">💚 <b>Free forever</b> · open source, MIT licensed →</a>
-    <h1>Tiny popups that<br><span class="grad-text">keep you healthy.</span></h1>
-    <p class="lead"><strong>Healthy Pops</strong> is a tiny app that helps people who spend all day at a computer stay healthy. It comes with a few built-in health popups, and you can define your own. Fully open source and free forever: fork it, make it yours, and send a pull request to make it better for everyone.</p>
+    <h1>Healthy habits,<br><span class="grad-text">one tiny pop at a time.</span></h1>
+    <p class="lead"><strong>Healthy Pops</strong> is a tiny Mac app for the small habits that keep you healthy at a screen. Turn on the built-in popups for eyes, water and posture, or make your own for anything else. Each one can be a quick popup or a full-screen break. Fully open source and free forever: fork it, make it yours, and send a pull request.</p>
     <div class="actions">
       <a class="cta" href="https://github.com/ThusharaSampath/healthy-pops/releases/latest/download/HealthyPops.dmg">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.61 2.79-.41 6.92 1.16 9.18.77 1.11 1.68 2.35 2.88 2.3 1.16-.05 1.6-.75 2.99-.75 1.4 0 1.79.75 3.01.73 1.24-.02 2.03-1.13 2.79-2.24.88-1.29 1.24-2.53 1.26-2.6-.03-.01-2.42-.93-2.47-3.68zM14.1 5.86c.64-.78 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.82 1.03.08 2.07-.52 2.71-1.28z"/></svg>
@@ -409,24 +411,27 @@
     <p class="meta">Version <span data-version>1.2.1</span> · macOS 13+ · Apple Silicon &amp; Intel · under 1 MB</p>
     <p class="meta install">Or install from Terminal:<br><code>curl -fsSL https://github.com/ThusharaSampath/healthy-pops/releases/latest/download/install.sh | bash</code></p>
 
-    <div class="desk" role="img" aria-label="The Healthy Pops early-warning pill dropping in below the Mac menu bar: eye break for 20 seconds, get ready">
+    <div class="desk" role="img" aria-label="Healthy Pops popups dropping in below the Mac menu bar: a water reminder, a custom wrist-stretch reminder and a posture reminder">
       <div class="menubar">
         <div class="left"><svg width="13" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.61 2.79-.41 6.92 1.16 9.18.77 1.11 1.68 2.35 2.88 2.3 1.16-.05 1.6-.75 2.99-.75 1.4 0 1.79.75 3.01.73 1.24-.02 2.03-1.13 2.79-2.24.88-1.29 1.24-2.53 1.26-2.6-.03-.01-2.42-.93-2.47-3.68zM14.1 5.86c.64-.78 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.82 1.03.08 2.07-.52 2.71-1.28z"/></svg><b>Code</b><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
         <div class="right"><span class="status">20m</span><span class="opt">Wi‑Fi</span><span class="opt">🔋</span><span>Fri 9:41</span></div>
       </div>
-      <div class="pill">
-        <div class="pill-top">
-          <div class="clock"></div>
-          <div>
-            <div class="time">00:05</div>
-            <div class="msg">Eye break for 20 seconds. Get ready.</div>
-          </div>
+      <div class="desk-stack">
+        <div class="toast" style="--c1:#5ac8fa;--c2:#3d7bf5">
+          <div class="toast-badge">💧</div>
+          <div><div class="toast-title">Time for some water</div><div class="toast-msg">Coffee is not water. Nice try. ☕</div></div>
+          <span class="chip primary desk-done">Drank a glass <kbd>⌃⌥D</kbd></span>
+          <div class="toast-bar"><span></span></div>
         </div>
-        <div class="chips">
-          <span class="chip primary">Start now <kbd>B</kbd></span>
-          <span class="chip">+1m <kbd>1</kbd></span>
-          <span class="chip">+5m <kbd>2</kbd></span>
-          <span class="chip">+15m <kbd>3</kbd></span>
+        <div class="toast" style="--c1:#b18cff;--c2:#6a4cf0">
+          <div class="toast-badge">🤲</div>
+          <div><div class="toast-title">Stretch your wrists</div><div class="toast-msg">Ten slow circles each way.</div></div>
+          <div class="toast-bar"><span></span></div>
+        </div>
+        <div class="toast">
+          <div class="toast-badge">🧍</div>
+          <div><div class="toast-title">Straighten your back</div><div class="toast-msg">Less goblin, more giraffe. 🦒</div></div>
+          <div class="toast-bar"><span></span></div>
         </div>
       </div>
     </div>
@@ -436,19 +441,19 @@
   <section id="builtin" aria-labelledby="builtin-h">
     <div class="wrap">
       <div class="section-head reveal">
-        <div class="kicker grad-text">Comes with</div>
-        <h2 id="builtin-h">Built-in popups, ready on day one</h2>
-        <p class="sub">Install it and it just starts looking after you. Every popup counts real screen time, waits while you're in a call, and can be tuned or switched off in Settings.</p>
+        <div class="kicker grad-text">Built-in</div>
+        <h2 id="builtin-h">Three habits, ready on day one</h2>
+        <p class="sub">Install it and it starts looking after you. The built-ins are just presets: change their words, timing, colour and style, or switch them off. They work exactly like the popups you make yourself.</p>
       </div>
       <div class="bi-grid reveal">
         <article class="bi-card">
           <div class="toast mini" style="--c1:#ff4fa3;--c2:#ee8b5f">
             <div class="toast-badge">👀</div>
-            <div><div class="toast-title">00:05</div><div class="toast-msg">Get ready to look away for 20 seconds.</div></div>
+            <div><div class="toast-title">Eye break</div><div class="toast-msg">Pixels off, horizon on. 🌄</div></div>
           </div>
           <h3>Eye breaks</h3>
-          <p>The <strong>20-20-20 rule</strong> on autopilot: every 20 minutes of screen time, a calm full-screen break asks you to look 20 feet away for 20 seconds.</p>
-          <div class="bi-meta">Every 20 min · 20 s break</div>
+          <p>The <strong>20-20-20 rule</strong>: every 20 minutes of screen time, look 20 feet away for 20 seconds. Starts as a full-screen break; make it a popup if you prefer.</p>
+          <div class="bi-meta">Every 20 min · overlay, 20 s</div>
         </article>
         <article class="bi-card">
           <div class="toast mini" style="--c1:#5ac8fa;--c2:#3d7bf5">
@@ -457,7 +462,7 @@
           </div>
           <h3>Water</h3>
           <p>A small, silly nudge to drink. Log a glass with <kbd>⌃⌥D</kbd> and keep a daily count.</p>
-          <div class="bi-meta">Every 60 min · 8 glasses a day</div>
+          <div class="bi-meta">Every 60 min · popup · 8 glasses a day</div>
         </article>
         <article class="bi-card">
           <div class="toast mini">
@@ -466,135 +471,21 @@
           </div>
           <h3>Posture</h3>
           <p>Five seconds, one cheeky line, gone. Just enough to make you sit up without breaking your flow.</p>
-          <div class="bi-meta">Every 30 min · 5 s nudge</div>
+          <div class="bi-meta">Every 30 min · popup, 5 s</div>
         </article>
       </div>
-      <p class="bi-more reveal">Need something else? <a href="#custom">Make your own popup ↓</a></p>
+      <p class="bi-more reveal">Need a different habit? <a href="#custom">Make your own popup ↓</a></p>
     </div>
   </section>
 
-  <section id="how" aria-labelledby="how-h">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div class="kicker grad-text">A closer look at eye breaks</div>
-        <h2 id="how-h">Designed to make you look away from it</h2>
-        <p class="sub">Most break apps give you something to read. Healthy Pops gives you nothing, on purpose.</p>
-      </div>
 
-      <div class="step reveal">
-        <div class="copy">
-          <div class="num">1</div>
-          <h3>A heads-up, never an ambush</h3>
-          <p>Five seconds before any full-screen reminder, a small glass pill drops in under the menu bar and tells you exactly what's coming. You can turn this heads-up off.</p>
-          <ul class="ticks">
-            <li>Start now, or snooze 1, 5 or 15 minutes</li>
-            <li>Every button has a <kbd>⌃</kbd><kbd>⌥</kbd> shortcut, so you never reach for the mouse</li>
-            <li>It doesn't steal focus from what you're typing</li>
-          </ul>
-        </div>
-        <div class="visual">
-          <div class="glow"></div>
-          <div class="pill" style="margin:0 auto;animation:none">
-            <div class="pill-top">
-              <div class="clock"></div>
-              <div>
-                <div class="time">00:03</div>
-                <div class="msg">Eye break for 20 seconds. Get ready.</div>
-              </div>
-            </div>
-            <div class="chips">
-              <span class="chip primary">Start now <kbd>B</kbd></span>
-              <span class="chip">+1m <kbd>1</kbd></span>
-              <span class="chip">+5m <kbd>2</kbd></span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="step flip reveal">
-        <div class="copy">
-          <div class="num">2</div>
-          <h3>Look 20 feet away. Really.</h3>
-          <p>Your screen softly blurs and dims, with one short (often silly) line and no countdown. Nothing to keep staring at, so your eyes go where they should: far away.</p>
-          <ul class="ticks">
-            <li>A quiet bar drains as the break runs down</li>
-            <li>A soft chime tells you when to look back</li>
-            <li>Skip anytime with <kbd>Esc</kbd></li>
-          </ul>
-        </div>
-        <div class="visual">
-          <div class="glow"></div>
-          <div class="window">
-            <div class="window-bar"><i></i><i></i><i></i></div>
-            <div class="screen" role="img" aria-label="Healthy Pops break screen: a calm blurred overlay saying 'Give your eyes some break, Look 20 feet away' with a draining timeline bar and a Skip button">
-              <div class="screen-note" style="margin:0">👁 Eye break</div>
-              <div class="screen-title">Give your eyes some break, Look 20 feet away</div>
-              <div class="drain"><span></span></div>
-              <div class="screen-skip">Skip</div>
-              <div class="screen-note">or press Esc</div>
-              <div class="screen-hint"><kbd>T</kbd> adjust length</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="step reveal">
-        <div class="copy">
-          <div class="num">3</div>
-          <h3>Tune it in a second</h3>
-          <p>Press <kbd>T</kbd> during a break and a dial appears. Drag it, scroll it or tap the arrow keys, with a soft click on every second from 5 to 120.</p>
-          <p>Every reminder's interval, length and style (small popup or full-screen overlay) lives in one Settings window.</p>
-        </div>
-        <div class="visual">
-          <div class="glow"></div>
-          <div class="window">
-            <div class="window-bar"><i></i><i></i><i></i></div>
-            <div class="screen" role="img" aria-label="Eye break length dial set to 20 seconds, adjustable with arrow keys, drag or scroll">
-              <div class="screen-title small">Eye break length</div>
-              <svg class="dial" viewBox="0 0 260 260" aria-hidden="true">
-                <defs><linearGradient id="dialg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ee8b5f"/></linearGradient></defs>
-                <g class="ticks"><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-135.0 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-110.5 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(-85.9 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-61.4 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-36.8 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(-12.3 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(12.3 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(36.8 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(61.4 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(85.9 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(110.5 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(135.0 130 130)" class=""/></g>
-                <circle cx="130" cy="130" r="100" class="track" transform="rotate(135 130 130)"/>
-                <circle cx="130" cy="130" r="100" class="value" transform="rotate(135 130 130)"/>
-                <g class="knob"><circle cx="130" cy="30" r="10"/></g>
-                <text x="130" y="140" class="num">20</text>
-                <text x="130" y="168" class="unit">seconds</text>
-              </svg>
-              <div class="screen-hint"><kbd>←</kbd><kbd>→</kbd> or drag / scroll &nbsp; <kbd>⇧</kbd> ±5s</div>
-              <div class="screen-skip">Apply</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="step flip reveal">
-        <div class="copy">
-          <div class="num">4</div>
-          <h3>Sit up. You're turning into a croissant. 🥐</h3>
-          <p>Every half hour, a five-second note reminds you to straighten your back, with a different cheeky message each time. It fades on its own.</p>
-        </div>
-        <div class="visual">
-          <div class="toast-stage">
-            <div class="toast" role="img" aria-label="Posture reminder: Straighten your back. You're slowly turning into a question mark.">
-              <div class="toast-badge"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true"><circle cx="12" cy="4.2" r="2.4"/><path d="M9 8.2h6a1.5 1.5 0 0 1 1.5 1.5v5.3a1.1 1.1 0 0 1-2.2 0v-4.2h-.6V21a1.3 1.3 0 0 1-2.6 0v-6h-.2v6a1.3 1.3 0 0 1-2.6 0V10.8h-.6v4.2a1.1 1.1 0 0 1-2.2 0V9.7A1.5 1.5 0 0 1 9 8.2z"/></svg></div>
-              <div>
-                <div class="toast-title">Straighten your back</div>
-                <div class="toast-msg">You're slowly turning into a question mark. ❓</div>
-              </div>
-              <div class="toast-bar"><span></span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
 
   <section id="custom" aria-labelledby="custom-h">
     <div class="wrap">
       <div class="section-head reveal">
         <div class="kicker grad-text">Custom popups</div>
-        <h2 id="custom-h">Your health. Your popups.</h2>
+        <h2 id="custom-h">Any habit. Your popups.</h2>
         <p class="sub">Eye drops at three? Wrist stretches every 45 minutes? A nudge to breathe before your next standup? Make your own popup in seconds, and pick whether it slides in as a small popup or takes over the screen.</p>
       </div>
       <div class="custom-grid reveal">
@@ -669,20 +560,137 @@
     </div>
   </section>
 
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="kicker grad-text">Popup or overlay</div>
+        <h2 id="how-h">A gentle nudge or the whole screen. Your call.</h2>
+        <p class="sub">Every reminder, built-in or yours, can show up two ways. Pick per reminder in Settings and change it any time.</p>
+      </div>
+
+      <div class="step reveal">
+        <div class="copy">
+          <div class="num">1</div>
+          <h3>Popup: a quick nudge</h3>
+          <p>A small glass popup slides in under the menu bar with one short line, then fades on its own. It never steals focus from what you're typing.</p>
+          <ul class="ticks">
+            <li>Stays 3 to 30 seconds, click to dismiss early</li>
+            <li>Optional Done button with a daily count (<kbd>⌃⌥D</kbd>)</li>
+            <li>A different message each time, so it never gets stale</li>
+          </ul>
+        </div>
+        <div class="visual">
+          <div class="toast-stage">
+            <div class="toast" role="img" aria-label="Water popup: Time for some water, with a Drank a glass button" style="--c1:#5ac8fa;--c2:#3d7bf5">
+              <div class="toast-badge">💧</div>
+              <div>
+                <div class="toast-title">Time for some water</div>
+                <div class="toast-msg">Sip sip, hooray! 🎉</div>
+              </div>
+              <span class="chip primary desk-done">Drank a glass <kbd>⌃⌥D</kbd></span>
+              <div class="toast-bar"><span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step flip reveal">
+        <div class="copy">
+          <div class="num">2</div>
+          <h3>Overlay: a real break</h3>
+          <p>The screen softly blurs and dims on every display, with one line and a quiet bar that drains as the time runs out. Great for eye breaks, stretches or a few deep breaths.</p>
+          <ul class="ticks">
+            <li>5 seconds to 2 minutes, a soft chime when it's over</li>
+            <li>Skip anytime with <kbd>Esc</kbd></li>
+          </ul>
+        </div>
+        <div class="visual">
+          <div class="glow"></div>
+          <div class="window">
+            <div class="window-bar"><i></i><i></i><i></i></div>
+            <div class="screen" role="img" aria-label="Healthy Pops full-screen overlay for a custom reminder: Take three deep breaths, with a draining timeline bar and a Skip button">
+              <div class="screen-note" style="margin:0">🫁 Take three deep breaths</div>
+              <div class="screen-title">In for four, hold, out for six.</div>
+              <div class="drain"><span></span></div>
+              <div class="screen-skip">Skip</div>
+              <div class="screen-note">or press Esc</div>
+              <div class="screen-hint"><kbd>T</kbd> adjust length</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="copy">
+          <div class="num">3</div>
+          <h3>A heads-up, never an ambush</h3>
+          <p>A few seconds before any overlay, a small pill drops in and tells you what's coming. Don't like surprises? Keep it on. Don't need it? Switch it off in Settings.</p>
+          <ul class="ticks">
+            <li>Start now, or snooze 1, 5 or 15 minutes</li>
+            <li>Every button has a <kbd>⌃</kbd><kbd>⌥</kbd> shortcut, so you never reach for the mouse</li>
+          </ul>
+        </div>
+        <div class="visual">
+          <div class="glow"></div>
+          <div class="pill" style="margin:0 auto;animation:none">
+            <div class="pill-top">
+              <div class="clock"></div>
+              <div>
+                <div class="time">00:03</div>
+                <div class="msg">Take three deep breaths for 30 seconds. Get ready.</div>
+              </div>
+            </div>
+            <div class="chips">
+              <span class="chip primary">Start now <kbd>B</kbd></span>
+              <span class="chip">+1m <kbd>1</kbd></span>
+              <span class="chip">+5m <kbd>2</kbd></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step flip reveal">
+        <div class="copy">
+          <div class="num">4</div>
+          <h3>Tune it in a second</h3>
+          <p>Press <kbd>T</kbd> during any overlay and a dial appears. Drag it, scroll it or tap the arrow keys, with a soft click on every second.</p>
+          <p>Everything else, from interval to colour, lives in one Settings window.</p>
+        </div>
+        <div class="visual">
+          <div class="glow"></div>
+          <div class="window">
+            <div class="window-bar"><i></i><i></i><i></i></div>
+            <div class="screen" role="img" aria-label="Overlay length dial set to 20 seconds, adjustable with arrow keys, drag or scroll">
+              <div class="screen-title small">Overlay length</div>
+              <svg class="dial" viewBox="0 0 260 260" aria-hidden="true">
+                <defs><linearGradient id="dialg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ee8b5f"/></linearGradient></defs>
+                <g class="ticks"><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-135.0 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-110.5 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(-85.9 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-61.4 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-36.8 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(-12.3 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(12.3 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(36.8 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(61.4 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(85.9 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(110.5 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(135.0 130 130)" class=""/></g>
+                <circle cx="130" cy="130" r="100" class="track" transform="rotate(135 130 130)"/>
+                <circle cx="130" cy="130" r="100" class="value" transform="rotate(135 130 130)"/>
+                <g class="knob"><circle cx="130" cy="30" r="10"/></g>
+                <text x="130" y="140" class="num">20</text>
+                <text x="130" y="168" class="unit">seconds</text>
+              </svg>
+              <div class="screen-hint"><kbd>←</kbd><kbd>→</kbd> or drag / scroll &nbsp; <kbd>⇧</kbd> ±5s</div>
+              <div class="screen-skip">Apply</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="features" aria-labelledby="features-h">
     <div class="wrap">
       <div class="section-head reveal">
         <div class="kicker grad-text">Features</div>
-        <h2 id="features-h">Small nudges. Healthier days.</h2>
+        <h2 id="features-h">Small pops. Healthier days.</h2>
         <p class="sub">Everything lives in your menu bar and asks for as little attention as possible.</p>
       </div>
       <div class="grid reveal">
-        <div class="card"><div class="ic">🧠</div><h3>Counts real screen time</h3><p>Lock your Mac, let it sleep or walk away, and the timer starts over. You only get breaks after you've actually been staring at the screen.</p></div>
-        <div class="card"><div class="ic">📞</div><h3>Quiet during calls</h3><p>Mic or camera on, or sharing your screen? Breaks wait until the call ends, then show up a few seconds later.</p></div>
-        <div class="card"><div class="ic">💧</div><h3>Water reminders</h3><p>About once an hour, a small popup with a silly line reminds you to drink. Log a glass with <kbd>⌃⌥D</kbd> and track your daily count.</p></div>
-        <div class="card"><div class="ic">🧍</div><h3>Posture nudges</h3><p>A short, funny reminder to straighten up. Turn it off any time in Settings.</p></div>
+        <div class="card"><div class="ic">🧠</div><h3>Counts real screen time</h3><p>Lock your Mac, let it sleep or walk away, and the timers start over. Reminders only come after you've actually been at the screen.</p></div>
+        <div class="card"><div class="ic">📞</div><h3>Quiet during calls</h3><p>Mic or camera on, or sharing your screen? Every reminder waits until the call ends, then shows up a few seconds later.</p></div>
+        <div class="card"><div class="ic">🪟</div><h3>Popup or overlay</h3><p>Every reminder can be a quick popup or a full-screen break, with an optional heads-up before overlays.</p></div>
+        <div class="card"><div class="ic">🎁</div><h3>Built-in presets</h3><p>Eye breaks, water and posture are ready on day one. Edit them like any other reminder, or switch them off.</p></div>
         <div class="card"><div class="ic">⌨️</div><h3>Keyboard first</h3><p>Start, snooze, skip and adjust everything without touching the mouse.</p></div>
-        <div class="card"><div class="ic">✨</div><h3>Your own popups</h3><p>Make reminders for anything: stretch, eye drops, a walk. Pick an icon, colour, interval, and whether it's a small popup or a full-screen overlay.</p></div>
+        <div class="card"><div class="ic">✨</div><h3>Your own popups</h3><p>Make reminders for any habit: stretch, eye drops, a walk, a breath. Pick words, icon, colour and interval.</p></div>
         <div class="card"><div class="ic">🔒</div><h3>Private by design</h3><p>No account, no analytics, no special permissions. The only network call is a check for new versions on GitHub, which you can turn off.</p></div>
         <div class="card"><div class="ic">🪶</div><h3>Tiny and native</h3><p>A lightweight native Swift app, well under 1 MB, that sips memory and battery.</p></div>
       </div>
@@ -713,21 +721,6 @@ cd healthy-pops
     </div>
   </section>
 
-  <section id="rule" aria-labelledby="rule-h">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <div class="kicker grad-text">The science bit</div>
-        <h2 id="rule-h">What is the 20-20-20 rule?</h2>
-        <p class="sub">Focusing on a close screen keeps your eye muscles tense for hours. Eye doctors recommend a simple habit to let them relax, and Healthy Pops does the remembering for you.</p>
-      </div>
-      <div class="rule reveal">
-        <div><b class="grad-text">20</b><span>minutes of screen time</span></div>
-        <div><b class="grad-text">20</b><span>feet away (about 6 m)</span></div>
-        <div><b class="grad-text">20</b><span>seconds of looking</span></div>
-      </div>
-    </div>
-  </section>
-
   <section id="faq" aria-labelledby="faq-h">
     <div class="wrap">
       <div class="section-head reveal">
@@ -735,14 +728,14 @@ cd healthy-pops
         <h2 id="faq-h">Questions, answered</h2>
       </div>
       <div class="faq reveal">
-        <details><summary>What is the 20-20-20 rule?</summary><p>Every 20 minutes of screen time, look at something about 20 feet (6 metres) away for about 20 seconds. It relaxes the eye muscles that stay tense while focusing on a close screen and helps reduce digital eye strain.</p></details>
+        <details><summary>Can I make my own reminders?</summary><p>Yes. Open <strong>Settings</strong> from the menu bar and click <strong>New Reminder</strong>. Pick a title, messages, icon, colour, how often it appears (measured in screen time) and whether it shows as a small popup or a full-screen overlay.</p></details>
         <details><summary>Is Healthy Pops free?</summary><p>Yes, free forever. It is open source under the <a href="https://github.com/ThusharaSampath/healthy-pops/blob/main/LICENSE">MIT license</a>, with no account, ads, subscriptions or in-app purchases.</p></details>
-        <details><summary>Will it interrupt my meetings?</summary><p>No. While your microphone or camera is in use, or you are sharing your screen in Zoom, breaks and reminders wait and appear shortly after the call ends.</p></details>
+        <details><summary>Will it interrupt my meetings?</summary><p>No. While your microphone or camera is in use, or you are sharing your screen in Zoom, every reminder waits and appears shortly after the call ends.</p></details>
         <details><summary>Does Healthy Pops collect any data?</summary><p>No. Everything runs locally on your Mac and it needs no special permissions. The only network request is an optional check for new versions on GitHub.</p></details>
         <details><summary>Why does macOS warn me when I first open it?</summary><p>The app is not notarized with a paid Apple Developer ID. Right-click Healthy Pops in Applications and choose <strong>Open</strong> the first time; after that it opens normally.</p></details>
         <details><summary>Can I change the timings?</summary><p>Yes. Open Settings from the menu bar to change every reminder's interval and length, switch it between a small popup and a full-screen overlay, or turn it off.</p></details>
         <details><summary>How can I contribute?</summary><p>Fork the <a href="https://github.com/ThusharaSampath/healthy-pops">GitHub repository</a>, run <code>./build.sh --install</code> to build your copy, make your changes and open a pull request. Ideas and bug reports are welcome as issues too.</p></details>
-        <details><summary>Can I make my own reminders?</summary><p>Yes. Open <strong>Settings</strong> from the menu bar and click <strong>New Reminder</strong>. Pick a title, messages, icon, colour, how often it appears (measured in screen time) and whether it shows as a small popup or a full-screen overlay.</p></details>
+        <details><summary>What is the 20-20-20 rule?</summary><p>Every 20 minutes of screen time, look at something about 20 feet (6 metres) away for about 20 seconds. It relaxes the eye muscles that stay tense while focusing on a close screen and helps reduce digital eye strain.</p></details>
       </div>
     </div>
   </section>
