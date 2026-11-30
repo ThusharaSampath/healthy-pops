@@ -2,96 +2,23 @@ import AppKit
 import Carbon.HIToolbox
 import SwiftUI
 
-/// The small reminders that drop in below the menu bar and fade on their own.
-enum NudgeKind: Equatable {
-    case posture
-    case water
-    case custom(CustomPopup)
-
-    /// Stable identity for queueing and message rotation (a custom popup keeps its id when edited).
-    var key: String {
-        switch self {
-        case .posture: return "posture"
-        case .water: return "water"
-        case .custom(let p): return p.id.uuidString
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .posture: return "Straighten your back"
-        case .water: return "Time for some water"
-        case .custom(let p): return p.title
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .posture: return "figure.stand"
-        case .water: return "drop.fill"
-        case .custom(let p): return p.symbol
-        }
-    }
-
-    var colors: [Color] {
-        switch self {
-        case .posture: return [Palette.mint, Palette.teal]
-        case .water: return [Palette.water, Color(hex: 0x3D7BF5)]
-        case .custom(let p): return p.colors
-        }
-    }
-
-    /// Water stays a little longer so there's time to log a glass.
-    var duration: TimeInterval {
-        switch self {
-        case .posture: return 5
-        case .water: return 8
-        case .custom: return 6
-        }
-    }
-
-    var messages: [String] {
-        switch self {
-        case .posture: return [
-            "Shrimp mode detected. Unfold yourself. 🦐",
-            "Your spine called. It misses being straight.",
-            "You're slowly turning into a question mark. ❓",
-            "Uncurl. You're a human, not a croissant. 🥐",
-            "Shoulders back, chin up, you magnificent coder.",
-            "Sit like you're about to get your photo taken. 📸",
-            "Gravity is winning. Fight back.",
-            "Imagine a string pulling your head to the ceiling.",
-            "Posture check! Your future self says thanks.",
-            "Less goblin, more giraffe. 🦒",
-        ]
-        case .water: return [
-            "You're about 60% water. Top up before you hit 59. 💧",
-            "Coffee is not water. Nice try. ☕",
-            "You're basically a fancy houseplant. Water yourself. 🪴",
-            "Your brain is turning into a raisin. Plump it up. 🍇",
-            "Your kidneys just opened a support ticket.",
-            "Bugs are easier to spot when you're hydrated. 🐛",
-            "Sip sip, hooray! 🎉",
-            "Hydrate now, thank yourself at 4 pm.",
-            "Even your code needs a flush sometimes. Go get water. 🚰",
-            "Achievement unlocked: stand up, find water. 🏆",
-        ]
-        case .custom(let p): return [p.message]
-        }
-    }
-}
-
 final class NudgeModel: ObservableObject {
-    @Published var kind: NudgeKind = .posture
+    @Published var reminder: Reminder = Reminder.builtInDefault("posture")!
     @Published var message = ""
     @Published var progress: Double = 1   // 1 → 0 over the visible duration
-    /// Set once a glass is logged from the water nudge.
-    @Published var loggedNote: String?
+    /// Set once the reminder is marked done from the toast.
+    @Published var doneNote: String?
+}
+
+/// "Nice. 3 of 8 today" after the done button is pressed.
+func doneNote(for r: Reminder, count: Int) -> String {
+    if let goal = r.dailyGoal { return "Nice. \(count) of \(goal) today" }
+    return "Nice. \(count) today"
 }
 
 struct NudgeView: View {
     @ObservedObject var model: NudgeModel
-    let onLogWater: () -> Void
+    let onDone: () -> Void
     let onDismiss: () -> Void
     private static let radius: CGFloat = 22
 
@@ -99,23 +26,23 @@ struct NudgeView: View {
         HStack(spacing: 14) {
             ZStack {
                 Circle()
-                    .fill(LinearGradient(colors: model.kind.colors, startPoint: .bottomLeading, endPoint: .topTrailing))
+                    .fill(LinearGradient(colors: model.reminder.colors, startPoint: .bottomLeading, endPoint: .topTrailing))
                 Circle()
                     .fill(RadialGradient(colors: [.white.opacity(0.28), .clear], center: .topLeading,
                                          startRadius: 0, endRadius: 36))
-                Image(systemName: model.loggedNote == nil ? model.kind.symbol : "checkmark")
+                Image(systemName: model.doneNote == nil ? model.reminder.symbol : "checkmark")
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(.white)
             }
             .frame(width: 44, height: 44)
-            .shadow(color: model.kind.colors.last!.opacity(0.45), radius: 8, y: 2)
+            .shadow(color: model.reminder.colors.last!.opacity(0.45), radius: 8, y: 2)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(model.kind.title)
+                Text(model.reminder.displayTitle)
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(.white)
                     .fixedSize()
-                if let line = model.loggedNote ?? (model.message.isEmpty ? nil : model.message) {
+                if let line = model.doneNote ?? (model.message.isEmpty ? nil : model.message) {
                     Text(line)
                         .font(.system(size: 14))
                         .foregroundStyle(.white.opacity(0.72))
@@ -123,11 +50,11 @@ struct NudgeView: View {
                 }
             }
 
-            if model.kind == .water, model.loggedNote == nil {
-                Button(action: onLogWater) {
+            if model.reminder.doneButton, model.doneNote == nil {
+                Button(action: onDone) {
                     HStack(spacing: 6) {
-                        Text("Drank a glass")
-                        KeyCap("⌃⌥W")
+                        Text(model.reminder.doneLabel)
+                        KeyCap("⌃⌥D")
                     }
                 }
                 .buttonStyle(PillButtonStyle(fontSize: 13))
@@ -137,7 +64,7 @@ struct NudgeView: View {
         .padding(.leading, 16)
         .padding(.trailing, 18)
         .padding(.vertical, 14)
-        // The panel keeps its size after a glass is logged; fill it so the glass edge stays aligned.
+        // The panel keeps its size after "done"; fill it so the glass edge stays aligned.
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             LinearGradient(colors: [Palette.navyTop.opacity(0.2), Palette.navyBottom.opacity(0.3)],
@@ -147,7 +74,7 @@ struct NudgeView: View {
             // Thin bar showing how long the nudge stays.
             GeometryReader { geo in
                 Capsule()
-                    .fill(model.kind.colors.first!.opacity(0.7))
+                    .fill(model.reminder.colors.first!.opacity(0.7))
                     .frame(width: geo.size.width * model.progress, height: 2)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -166,56 +93,51 @@ struct NudgeView: View {
     }
 }
 
-/// Shows posture, water and custom nudges one at a time below the menu bar. No focus is taken;
-/// each fades out on its own, or straight away when clicked. A nudge that arrives while
+/// Shows toast reminders one at a time below the menu bar. No focus is taken;
+/// each fades out on its own, or straight away when clicked. A toast that arrives while
 /// another is visible waits its turn.
 final class NudgeToastController {
-    /// Logs a glass and returns today's total.
-    var onLogWater: (() -> Int)?
+    /// Marks the reminder done and returns today's count.
+    var onDone: ((Reminder) -> Int)?
 
     private let model = NudgeModel()
     private var panel: NSPanel?
     private var dismissWork: DispatchWorkItem?
-    private var queue: [NudgeKind] = []
+    private var queue: [Reminder] = []
     private let hotKeys = HotKeys()
-    private var lastMessage: [String: String] = [:]
+    private var lastMessage: [UUID: String] = [:]
 
-    func show(_ kind: NudgeKind) {
+    private var visibleID: UUID? { panel == nil ? nil : model.reminder.id }
+
+    func show(_ reminder: Reminder) {
         if panel != nil {
-            if model.kind.key != kind.key, !queue.contains(where: { $0.key == kind.key }) { queue.append(kind) }
+            if visibleID != reminder.id, !queue.contains(where: { $0.id == reminder.id }) { queue.append(reminder) }
             return
         }
-        present(kind)
+        present(reminder)
     }
 
-    /// Removes the visible nudge and anything waiting (e.g. when a break starts).
+    /// Removes the visible toast and anything waiting (e.g. when an overlay starts).
     func hideAll() {
         queue.removeAll()
         hide(animated: true, next: false)
     }
 
-    func hide(_ kind: NudgeKind) {
-        queue.removeAll { $0.key == kind.key }
-        if panel != nil, model.kind.key == kind.key { hide(animated: true, next: true) }
+    /// Drops a reminder that was deleted, disabled or switched to overlay.
+    func hide(id: UUID) {
+        queue.removeAll { $0.id == id }
+        if visibleID == id { hide(animated: true, next: true) }
     }
 
-    /// Drops a deleted or disabled custom popup.
-    func hideCustom(id: UUID) {
-        queue.removeAll { $0.key == id.uuidString }
-        if panel != nil, model.kind.key == id.uuidString { hide(animated: true, next: true) }
-    }
-
-    private func present(_ kind: NudgeKind) {
-        let message = kind.messages.filter { $0 != lastMessage[kind.key] }.randomElement()
-            ?? kind.messages.first ?? ""
-        lastMessage[kind.key] = message
-        model.kind = kind
+    private func present(_ reminder: Reminder) {
+        let message = pickMessage(for: reminder, last: &lastMessage)
+        model.reminder = reminder
         model.message = message
-        model.loggedNote = nil
+        model.doneNote = nil
         model.progress = 1
 
         let hosting = NSHostingView(rootView: NudgeView(model: model,
-                                                    onLogWater: { [weak self] in self?.logWater() },
+                                                    onDone: { [weak self] in self?.markDone() },
                                                     onDismiss: { [weak self] in self?.hide(animated: true, next: true) }))
         let size = hosting.fittingSize
 
@@ -247,8 +169,8 @@ final class NudgeToastController {
         panel.orderFrontRegardless()
         self.panel = panel
 
-        if kind == .water {
-            hotKeys.register(keyCode: kVK_ANSI_W) { [weak self] in self?.logWater() }
+        if reminder.doneButton {
+            hotKeys.register(keyCode: kVK_ANSI_D) { [weak self] in self?.markDone() }
         }
 
         NSAnimationContext.runAnimationGroup { ctx in
@@ -257,16 +179,18 @@ final class NudgeToastController {
             panel.animator().alphaValue = 1
             panel.animator().setFrame(finalFrame, display: true)
         }
-        withAnimation(.linear(duration: kind.duration)) { model.progress = 0 }
-        scheduleDismiss(after: kind.duration)
+        let duration = TimeInterval(reminder.toastSeconds)
+        withAnimation(.linear(duration: duration)) { model.progress = 0 }
+        scheduleDismiss(after: duration)
     }
 
-    private func logWater() {
-        guard model.kind == .water, model.loggedNote == nil, let count = onLogWater?() else { return }
+    private func markDone() {
+        let reminder = model.reminder
+        guard panel != nil, reminder.doneButton, model.doneNote == nil, let count = onDone?(reminder) else { return }
         hotKeys.unregisterAll()
         TickFeedback.shared.tick()
         withAnimation(.easeOut(duration: 0.2)) {
-            model.loggedNote = "Nice. \(count) of \(WaterLog.dailyGoal) glasses today 💧"
+            model.doneNote = doneNote(for: reminder, count: count)
         }
         scheduleDismiss(after: 1.8)
     }
@@ -294,8 +218,16 @@ final class NudgeToastController {
             panel.animator().alphaValue = 0
         }, completionHandler: {
             panel.orderOut(nil)
-            // Small gap so two nudges don't look like one flickering popup.
+            // Small gap so two toasts don't look like one flickering popup.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: showNext)
         })
     }
+}
+
+/// A random message for the reminder, never the one shown last time.
+func pickMessage(for r: Reminder, last: inout [UUID: String]) -> String {
+    let lines = r.messages.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+    let message = lines.filter { $0 != last[r.id] }.randomElement() ?? lines.first ?? ""
+    last[r.id] = message
+    return message
 }

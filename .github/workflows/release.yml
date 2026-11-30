@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag like v1.0.0 to build the DMG, publish it as a GitHub release and
+# Push a tag like v1.0.0 to build the DMG + zip, publish them with install.sh as a GitHub release and
 # deploy the landing page (site/) to Cloudflare Pages.
 # Manual runs build the DMG as a workflow artifact and redeploy the site.
 on:
@@ -34,7 +34,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: HealthyPops-dmg
-          path: build/HealthyPops-*.dmg
+          path: |
+            build/HealthyPops-*.dmg
+            build/HealthyPops.zip
+            build/HealthyPops.zip.sha256
 
       - name: Publish release
         if: github.ref_type == 'tag'
@@ -42,6 +45,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" build/HealthyPops-*.dmg build/HealthyPops.dmg \
+            build/HealthyPops.zip build/HealthyPops.zip.sha256 install.sh \
             --title "Healthy Pops $GITHUB_REF_NAME" \
             --generate-notes
 

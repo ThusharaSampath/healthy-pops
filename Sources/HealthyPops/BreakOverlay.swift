@@ -3,8 +3,11 @@ import SwiftUI
 
 /// State shared by the overlay windows on every display.
 final class BreakOverlayModel: ObservableObject {
-    static let range = 5...60
+    static let range = Reminder.overlayRange
 
+    @Published var reminder: Reminder = Reminder.builtInDefault("eyes")!
+    @Published var message = ""
+    @Published var doneNote: String?
     @Published var adjusting = false
     /// Share of the break left, 1 → 0; drives the timeline bar.
     @Published var progress: Double = 1
@@ -33,11 +36,12 @@ final class BreakOverlayModel: ObservableObject {
 }
 
 /// Deliberately minimal: no countdown or tips to read, so the eyes go elsewhere.
-/// The reminder pill gives the instructions; a quiet shrinking bar shows time left
-/// at a glance, and a sound marks the end of the break.
+/// The warning pill gives the instructions; a quiet shrinking bar shows time left
+/// at a glance, and a sound marks the end. Every overlay-mode reminder uses this view.
 struct BreakView: View {
     @ObservedObject var model: BreakOverlayModel
     let onSkip: () -> Void
+    let onDone: () -> Void
     let onAdjust: () -> Void
     let onApply: () -> Void
 
@@ -63,15 +67,31 @@ struct BreakView: View {
     private var restContent: some View {
         VStack(spacing: 28) {
             VStack(spacing: 20) {
-                Text("Nothing here to look at.")
+                HStack(spacing: 8) {
+                    Image(systemName: model.reminder.symbol)
+                    Text(model.reminder.displayTitle)
+                }
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.5))
+                Text(model.doneNote ?? (model.message.isEmpty ? model.reminder.displayTitle : model.message))
                     .font(.system(size: 30, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.85))
-                BreakTimeline(progress: model.progress)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 820)
+                BreakTimeline(progress: model.progress, colors: model.reminder.colors)
             }
 
             VStack(spacing: 8) {
-                Button("Skip", action: onSkip)
-                    .buttonStyle(PillButtonStyle(filled: true))
+                HStack(spacing: 10) {
+                    if model.reminder.doneButton, model.doneNote == nil {
+                        Button(action: onDone) {
+                            HStack(spacing: 6) { Text(model.reminder.doneLabel); KeyCap("D") }
+                        }
+                        .buttonStyle(PillButtonStyle(filled: true))
+                    }
+                    Button("Skip", action: onSkip)
+                        .buttonStyle(PillButtonStyle(filled: !model.reminder.doneButton))
+                }
                 Text("or press Esc")
                     .font(.system(size: 12))
                     .foregroundStyle(.white.opacity(0.4))
@@ -81,7 +101,7 @@ struct BreakView: View {
             Button(action: onAdjust) {
                 HStack(spacing: 6) {
                     KeyCap("T")
-                    Text("adjust break length")
+                    Text("adjust length")
                 }
                 .font(.system(size: 12))
                 .foregroundStyle(.white.opacity(0.45))
@@ -93,7 +113,7 @@ struct BreakView: View {
 
     private var adjustContent: some View {
         VStack(spacing: 26) {
-            Text("Break length")
+            Text("\(model.reminder.displayTitle) length")
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.85))
 
@@ -127,6 +147,7 @@ struct BreakView: View {
 /// Thin glowing bar that shrinks from both ends toward the centre as the break runs out.
 private struct BreakTimeline: View {
     var progress: Double
+    var colors: [Color]
     private let width: CGFloat = 280
 
     var body: some View {
@@ -136,11 +157,10 @@ private struct BreakTimeline: View {
                 .frame(width: width, height: 4)
             Capsule()
                 .fill(
-                    LinearGradient(colors: [Palette.pink, Palette.coral, Palette.peach],
-                                   startPoint: .leading, endPoint: .trailing)
+                    LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
                 )
                 .frame(width: max(4, width * progress), height: 4)
-                .shadow(color: Palette.pink.opacity(0.55), radius: 6)
+                .shadow(color: (colors.first ?? Palette.pink).opacity(0.55), radius: 6)
                 .opacity(progress > 0 ? 1 : 0)
         }
         .frame(width: width, height: 10)
@@ -148,7 +168,7 @@ private struct BreakTimeline: View {
     }
 }
 
-/// 270° rotary dial, 5–60 s in 1 s detents. Drag around it, scroll, or use arrow keys.
+/// 270° rotary dial over `Reminder.overlayRange` in 1 s detents. Drag around it, scroll, or use arrow keys.
 struct DurationDial: View {
     @ObservedObject var model: BreakOverlayModel
 
@@ -159,12 +179,12 @@ struct DurationDial: View {
     var body: some View {
         let radius = size / 2
         ZStack {
-            // Tick marks every 5 s, major ones every 15 s.
+            // Tick marks every 5 s, major ones every 30 s.
             ForEach(Array(stride(from: BreakOverlayModel.range.lowerBound,
                                  through: BreakOverlayModel.range.upperBound, by: 5)), id: \.self) { v in
                 Capsule()
                     .fill(Color.white.opacity(v <= model.duration ? 0.8 : 0.22))
-                    .frame(width: 2, height: v % 15 == 0 ? 11 : 6)
+                    .frame(width: 2, height: v % 30 == 0 ? 11 : 6)
                     .offset(y: -(radius + 18))
                     .rotationEffect(.degrees(angle(for: v)))
             }
@@ -177,12 +197,12 @@ struct DurationDial: View {
             Circle()
                 .trim(from: 0, to: sweep / 360 * model.fraction)
                 .stroke(
-                    AngularGradient(colors: [Palette.pink, Palette.coral, Palette.peach], center: .center,
+                    AngularGradient(colors: model.reminder.colors, center: .center,
                                     startAngle: .degrees(0), endAngle: .degrees(sweep)),
                     style: StrokeStyle(lineWidth: 10, lineCap: .round)
                 )
                 .rotationEffect(.degrees(startAngle + 270))
-                .shadow(color: Palette.pink.opacity(0.45), radius: 10)
+                .shadow(color: (model.reminder.colors.first ?? Palette.pink).opacity(0.45), radius: 10)
 
             Circle()
                 .fill(.white)
@@ -235,9 +255,12 @@ private final class OverlayWindow: NSWindow {
     override var canBecomeMain: Bool { true }
 }
 
-/// Full-screen blurred overlay on every display for the duration of the break.
+/// Full-screen blurred overlay on every display, for any reminder in overlay mode.
 final class BreakOverlayController {
     var onSkip: (() -> Void)?
+    /// Marks the reminder done and returns today's count; the overlay then closes.
+    var onDone: ((Reminder) -> Int)?
+    var onFinishAfterDone: (() -> Void)?
     /// Dial opened (true) or closed (false); the break countdown is held while open.
     var onAdjustingChange: ((Bool) -> Void)?
     var onDurationApply: ((Int) -> Void)?
@@ -247,12 +270,20 @@ final class BreakOverlayController {
     private var monitors: [Any] = []
     private var scrollAccumulator: CGFloat = 0
     private var previousApp: NSRunningApplication?
+    private var lastMessage: [UUID: String] = [:]
+    private var doneWork: DispatchWorkItem?
 
     var isVisible: Bool { !windows.isEmpty }
 
-    func show(breakDuration: Int) {
-        guard windows.isEmpty else { return }
-        model.load(breakDuration)
+    func show(_ reminder: Reminder) {
+        guard windows.isEmpty else {
+            model.reminder = reminder   // edited while visible
+            return
+        }
+        model.reminder = reminder
+        model.message = pickMessage(for: reminder, last: &lastMessage)
+        model.doneNote = nil
+        model.load(reminder.overlaySeconds)
         model.adjusting = false
         model.progress = 1
 
@@ -293,6 +324,8 @@ final class BreakOverlayController {
     }
 
     func hide() {
+        doneWork?.cancel()
+        doneWork = nil
         guard !windows.isEmpty else { return }
         if model.adjusting {
             // Overlay closing mid-adjust (lock, sleep, ...): keep what was dialled in.
@@ -313,6 +346,16 @@ final class BreakOverlayController {
             self?.previousApp?.activate(options: [])
             self?.previousApp = nil
         })
+    }
+
+    private func markDone() {
+        guard !windows.isEmpty, model.reminder.doneButton, model.doneNote == nil,
+              let count = onDone?(model.reminder) else { return }
+        TickFeedback.shared.tick()
+        withAnimation(.easeOut(duration: 0.2)) { model.doneNote = doneNote(for: model.reminder, count: count) }
+        let work = DispatchWorkItem { [weak self] in self?.onFinishAfterDone?() }
+        doneWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
     }
 
     // MARK: - Dial
@@ -350,6 +393,7 @@ final class BreakOverlayController {
             switch (event.keyCode, key) {
             case (53, _): onSkip?()          // Esc
             case (_, "t"): beginAdjust()
+            case (_, "d") where model.reminder.doneButton: markDone()
             default: return event
             }
             return nil
@@ -402,6 +446,7 @@ final class BreakOverlayController {
         let view = BreakView(
             model: model,
             onSkip: { [weak self] in self?.onSkip?() },
+            onDone: { [weak self] in self?.markDone() },
             onAdjust: { [weak self] in self?.beginAdjust() },
             onApply: { [weak self] in self?.apply() }
         )

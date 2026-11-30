@@ -62,11 +62,11 @@
     {"@type": "Question", "name": "Will it interrupt my meetings?",
      "acceptedAnswer": {"@type": "Answer", "text": "No. While your microphone or camera is in use, or you are sharing your screen in Zoom, breaks and reminders wait and appear shortly after the call ends."}},
     {"@type": "Question", "name": "Does Healthy Pops collect any data?",
-     "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs locally on your Mac. Nothing is sent anywhere and it needs no special permissions."}},
+     "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs locally on your Mac and it needs no special permissions. The only network request is an optional check for new versions on GitHub."}},
     {"@type": "Question", "name": "Why does macOS warn me when I first open it?",
      "acceptedAnswer": {"@type": "Answer", "text": "The app is not notarized with a paid Apple Developer ID. Right-click Healthy Pops in Applications and choose Open the first time; after that it opens normally."}},
     {"@type": "Question", "name": "Can I change the timings?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Screen time, break length, water and posture intervals can all be adjusted from the menu bar, and water and posture reminders can be switched off."}},
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open Settings from the menu bar to change every reminder's interval and length, switch it between a small popup and a full-screen overlay, or turn it off."}},
     {"@type": "Question", "name": "Can I make my own reminders?",
      "acceptedAnswer": {"@type": "Answer", "text": "Yes. Custom Popups in the menu opens a keyboard-friendly editor where you pick a title, message, icon, colour and how often it appears, measured in screen time."}}
   ]
@@ -403,6 +403,7 @@
       <a class="ghost" href="https://github.com/ThusharaSampath/healthy-pops" style="gap:10px;align-items:center"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Fork on GitHub</a>
     </div>
     <p class="meta">Version <span data-version>1.2.1</span> · macOS 13+ · Apple Silicon &amp; Intel · under 1 MB</p>
+    <p class="meta">Or install from Terminal: <code>curl -fsSL https://github.com/ThusharaSampath/healthy-pops/releases/latest/download/install.sh | bash</code></p>
 
     <div class="desk" role="img" aria-label="The Healthy Pops reminder dropping in below the Mac menu bar: get ready to look away for 20 seconds">
       <div class="menubar">
@@ -433,7 +434,7 @@
       <div class="section-head reveal">
         <div class="kicker grad-text">Comes with</div>
         <h2 id="builtin-h">Built-in popups, ready on day one</h2>
-        <p class="sub">Install it and it just starts looking after you. Every popup counts real screen time, waits while you're in a call, and can be tuned or switched off from the menu bar.</p>
+        <p class="sub">Install it and it just starts looking after you. Every popup counts real screen time, waits while you're in a call, and can be tuned or switched off in Settings.</p>
       </div>
       <div class="bi-grid reveal">
         <article class="bi-card">
@@ -451,7 +452,7 @@
             <div><div class="toast-title">Time for some water</div><div class="toast-msg">Coffee is not water. Nice try. ☕</div></div>
           </div>
           <h3>Water</h3>
-          <p>A small, silly nudge to drink. Log a glass with <kbd>⌃⌥W</kbd> and see your daily count in the menu.</p>
+          <p>A small, silly nudge to drink. Log a glass with <kbd>⌃⌥D</kbd> and keep a daily count.</p>
           <div class="bi-meta">Every 60 min · 8 glasses a day</div>
         </article>
         <article class="bi-card">
@@ -480,7 +481,7 @@
         <div class="copy">
           <div class="num">1</div>
           <h3>A heads-up, never an ambush</h3>
-          <p>Five seconds before a break, a small glass pill drops in under the menu bar and tells you exactly what's coming.</p>
+          <p>Five seconds before any full-screen reminder, a small glass pill drops in under the menu bar and tells you exactly what's coming. You can turn this heads-up off.</p>
           <ul class="ticks">
             <li>Start now, or snooze 1, 5 or 15 minutes</li>
             <li>Every button has a <kbd>⌃</kbd><kbd>⌥</kbd> shortcut, so you never reach for the mouse</li>
@@ -536,8 +537,8 @@
         <div class="copy">
           <div class="num">3</div>
           <h3>Tune it in a second</h3>
-          <p>Press <kbd>T</kbd> during a break and a dial appears. Drag it, scroll it or tap the arrow keys, with a soft click on every second from 5 to 60.</p>
-          <p>Screen time, water and posture intervals all have − / + controls right in the menu bar.</p>
+          <p>Press <kbd>T</kbd> during a break and a dial appears. Drag it, scroll it or tap the arrow keys, with a soft click on every second from 5 to 120.</p>
+          <p>Every reminder's interval, length and style (small popup or full-screen overlay) lives in one Settings window.</p>
         </div>
         <div class="visual">
           <div class="glow"></div>
@@ -652,11 +653,11 @@
       <div class="grid reveal">
         <div class="card"><div class="ic">🧠</div><h3>Counts real screen time</h3><p>Lock your Mac, let it sleep or walk away, and the timer starts over. You only get breaks after you've actually been staring at the screen.</p></div>
         <div class="card"><div class="ic">📞</div><h3>Quiet during calls</h3><p>Mic or camera on, or sharing your screen? Breaks wait until the call ends, then show up a few seconds later.</p></div>
-        <div class="card"><div class="ic">💧</div><h3>Water reminders</h3><p>About once an hour, a small popup with a silly line reminds you to drink. Log a glass with <kbd>⌃⌥W</kbd> and track your daily count.</p></div>
+        <div class="card"><div class="ic">💧</div><h3>Water reminders</h3><p>About once an hour, a small popup with a silly line reminds you to drink. Log a glass with <kbd>⌃⌥D</kbd> and track your daily count.</p></div>
         <div class="card"><div class="ic">🧍</div><h3>Posture nudges</h3><p>A short, funny reminder to straighten up. Turn it off any time from the menu.</p></div>
         <div class="card"><div class="ic">⌨️</div><h3>Keyboard first</h3><p>Start, snooze, skip and adjust everything without touching the mouse.</p></div>
-        <div class="card"><div class="ic">✨</div><h3>Your own popups</h3><p>Make reminders for anything: stretch, eye drops, a walk. Pick an icon, colour and interval, all from the keyboard.</p></div>
-        <div class="card"><div class="ic">🔒</div><h3>Private by design</h3><p>No account, no analytics, no network calls, no special permissions. It all stays on your Mac.</p></div>
+        <div class="card"><div class="ic">✨</div><h3>Your own popups</h3><p>Make reminders for anything: stretch, eye drops, a walk. Pick an icon, colour, interval, and whether it's a small popup or a full-screen overlay.</p></div>
+        <div class="card"><div class="ic">🔒</div><h3>Private by design</h3><p>No account, no analytics, no special permissions. The only network call is a check for new versions on GitHub, which you can turn off.</p></div>
         <div class="card"><div class="ic">🪶</div><h3>Tiny and native</h3><p>A lightweight native Swift app, well under 1 MB, that sips memory and battery.</p></div>
       </div>
     </div>
@@ -711,9 +712,9 @@ cd healthy-pops
         <details><summary>What is the 20-20-20 rule?</summary><p>Every 20 minutes of screen time, look at something about 20 feet (6 metres) away for about 20 seconds. It relaxes the eye muscles that stay tense while focusing on a close screen and helps reduce digital eye strain.</p></details>
         <details><summary>Is Healthy Pops free?</summary><p>Yes, free forever. It is open source under the <a href="https://github.com/ThusharaSampath/healthy-pops/blob/main/LICENSE">MIT license</a>, with no account, ads, subscriptions or in-app purchases.</p></details>
         <details><summary>Will it interrupt my meetings?</summary><p>No. While your microphone or camera is in use, or you are sharing your screen in Zoom, breaks and reminders wait and appear shortly after the call ends.</p></details>
-        <details><summary>Does Healthy Pops collect any data?</summary><p>No. Everything runs locally on your Mac. Nothing is sent anywhere and it needs no special permissions.</p></details>
+        <details><summary>Does Healthy Pops collect any data?</summary><p>No. Everything runs locally on your Mac and it needs no special permissions. The only network request is an optional check for new versions on GitHub.</p></details>
         <details><summary>Why does macOS warn me when I first open it?</summary><p>The app is not notarized with a paid Apple Developer ID. Right-click Healthy Pops in Applications and choose <strong>Open</strong> the first time; after that it opens normally.</p></details>
-        <details><summary>Can I change the timings?</summary><p>Yes. Screen time, break length, water and posture intervals can all be adjusted from the menu bar, and water and posture reminders can be switched off.</p></details>
+        <details><summary>Can I change the timings?</summary><p>Yes. Open Settings from the menu bar to change every reminder's interval and length, switch it between a small popup and a full-screen overlay, or turn it off.</p></details>
         <details><summary>How can I contribute?</summary><p>Fork the <a href="https://github.com/ThusharaSampath/healthy-pops">GitHub repository</a>, run <code>./build.sh --install</code> to build your copy, make your changes and open a pull request. Ideas and bug reports are welcome as issues too.</p></details>
         <details><summary>Can I make my own reminders?</summary><p>Yes. <strong>Custom Popups</strong> in the menu opens a keyboard-friendly editor where you pick a title, message, icon, colour and how often it appears, measured in screen time.</p></details>
       </div>

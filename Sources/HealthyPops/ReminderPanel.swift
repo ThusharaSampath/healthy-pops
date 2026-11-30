@@ -6,10 +6,11 @@ final class ReminderModel: ObservableObject {
     @Published var remaining: TimeInterval = 10
     @Published var total: TimeInterval = 10
     @Published var message = ""
+    @Published var colors: [Color] = [Palette.pink, Palette.coral, Palette.peach]
 
-    // The instruction lives here, not in the overlay, so nobody reads the overlay during the break.
-    static func message(breakDuration: TimeInterval) -> String {
-        "Get ready to look away for \(Int(breakDuration)) seconds."
+    // The instruction lives here, not in the overlay, so nobody reads the overlay while it's up.
+    static func message(for r: Reminder) -> String {
+        "\(r.displayTitle) for \(r.overlaySeconds) seconds. Get ready."
     }
 
     var progress: Double {
@@ -28,7 +29,7 @@ struct ReminderView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top, spacing: 16) {
-                ClockBadge(progress: model.progress)
+                ClockBadge(progress: model.progress, colors: model.colors)
                     .frame(width: 54, height: 54)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(formatClock(model.remaining))
@@ -49,7 +50,7 @@ struct ReminderView: View {
                 .foregroundStyle(.white.opacity(0.4))
             }
             HStack(spacing: 10) {
-                Button(action: onStart) { label("Start this break now", key: "B") }
+                Button(action: onStart) { label("Start now", key: "B") }
                     .buttonStyle(PillButtonStyle(filled: true))
                 Button { onSnooze(60) } label: { label("+1m", key: "1") }
                     .buttonStyle(PillButtonStyle())
@@ -88,9 +89,9 @@ private final class ReminderPanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }
 
-/// The small pill that drops in below the menu bar a few seconds before a break.
+/// The early-warning pill that drops in below the menu bar a few seconds before any overlay reminder.
 final class ReminderPanelController {
-    var onStartBreak: (() -> Void)?
+    var onStartNow: (() -> Void)?
     var onSnooze: ((TimeInterval) -> Void)?
 
     private let model = ReminderModel()
@@ -99,9 +100,10 @@ final class ReminderPanelController {
 
     var isVisible: Bool { panel != nil }
 
-    func show(remaining: TimeInterval, total: TimeInterval, breakDuration: TimeInterval) {
+    func show(_ reminder: Reminder, remaining: TimeInterval, total: TimeInterval) {
         if panel == nil {
-            model.message = ReminderModel.message(breakDuration: breakDuration)
+            model.message = ReminderModel.message(for: reminder)
+            model.colors = reminder.colors
             model.total = total
             model.remaining = remaining
             present()
@@ -125,7 +127,7 @@ final class ReminderPanelController {
     private func present() {
         let view = ReminderView(
             model: model,
-            onStart: { [weak self] in self?.onStartBreak?() },
+            onStart: { [weak self] in self?.onStartNow?() },
             onSnooze: { [weak self] s in self?.onSnooze?(s) }
         )
         let hosting = NSHostingView(rootView: view)
@@ -169,7 +171,7 @@ final class ReminderPanelController {
         self.panel = panel
 
         // ⌃⌥ + B / 1 / 2 / 3, live only while the pill is visible.
-        hotKeys.register(keyCode: kVK_ANSI_B) { [weak self] in self?.onStartBreak?() }
+        hotKeys.register(keyCode: kVK_ANSI_B) { [weak self] in self?.onStartNow?() }
         hotKeys.register(keyCode: kVK_ANSI_1) { [weak self] in self?.onSnooze?(60) }
         hotKeys.register(keyCode: kVK_ANSI_2) { [weak self] in self?.onSnooze?(5 * 60) }
         hotKeys.register(keyCode: kVK_ANSI_3) { [weak self] in self?.onSnooze?(15 * 60) }

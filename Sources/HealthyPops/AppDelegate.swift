@@ -1,60 +1,82 @@
 import AppKit
-import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    private let scheduler = BreakScheduler()
-    private let reminder = ReminderPanelController()
+    private let scheduler = ReminderScheduler()
+    private let pill = ReminderPanelController()
     private let overlay = BreakOverlayController()
-    private let nudges = NudgeToastController()
-    private let editor = PopupEditorController()
-    private let customStore = CustomPopupStore.shared
+    private let toasts = NudgeToastController()
+    private let settingsWindow = SettingsWindowController()
+    private let updater = Updater()
+    private let store = ReminderStore.shared
 
     private var statusItem: NSStatusItem!
-    private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private var activity: NSObjectProtocol?
+    private var updateTimer: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Keep the 1s timer accurate; App Nap would otherwise throttle a background accessory app.
         activity = ProcessInfo.processInfo.beginActivity(
             options: [.userInitiatedAllowingIdleSystemSleep],
-            reason: "Tracking screen time for eye breaks"
+            reason: "Tracking screen time for reminders"
         )
 
         setUpStatusItem()
-        wireScheduler()
+        wire()
         observeSystemEvents()
         scheduler.start()
         refreshStatusItem()
+
+        if !AppSettings.shared.hasCompletedSetup { settingsWindow.show() }
+
+        updater.onAvailableChange = { [weak self] in self?.refreshStatusItem() }
+        updater.checkInBackgroundIfDue()
+        let t = Timer(timeInterval: 3600, repeats: true) { [weak self] _ in self?.updater.checkInBackgroundIfDue() }
+        RunLoop.main.add(t, forMode: .common)
+        updateTimer = t
+    }
+
+    /// Reopening the app (Finder, Spotlight, `open`) shows settings, since there's no other window.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        settingsWindow.show()
+        return false
     }
 
     // MARK: - Wiring
 
-    private func wireScheduler() {
-        reminder.onStartBreak = { [weak self] in self?.scheduler.startBreak() }
-        reminder.onSnooze = { [weak self] s in self?.scheduler.snooze(s) }
-        overlay.onSkip = { [weak self] in self?.scheduler.skipBreak() }
-        overlay.onAdjustingChange = { [weak self] held in self?.scheduler.holdBreak(held) }
-        overlay.onDurationApply = { [weak self] s in self?.scheduler.setBreakDuration(TimeInterval(s)) }
-        nudges.onLogWater = { [weak self] in self?.logWater() ?? WaterLog.today }
-
-        scheduler.onNudgeDue = { [weak self] kind in self?.nudges.show(kind) }
-        scheduler.customPopups = { CustomPopupStore.shared.popups }
-
-        editor.onSave = { [weak self] popup in
-            guard let self else { return }
-            customStore.upsert(popup)
-            scheduler.resetCustom(id: popup.id)
-            // Show it once so the user sees exactly what they made.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.nudges.show(.custom(popup)) }
-        }
-        editor.onClose = { [weak self] in self?.scheduler.uiHold = false }
+    private func wire() {
+        scheduler.reminders = { ReminderStore.shared.enabled }
         scheduler.callCheck = { CallDetector.isInCall() }
+        scheduler.onToastDue = { [weak self] r in self?.toasts.show(r) }
+
+        store.onChange = { [weak self] id in
+            guard let self else { return }
+            scheduler.reminderChanged(id)
+            // Disabled, deleted or switched to overlay: drop its toast.
+            if store.reminder(id: id).map({ !$0.enabled || $0.mode != .toast }) ?? true { toasts.hide(id: id) }
+        }
+        AppSettings.shared.onChange = { [weak self] in self?.refreshStatusItem() }
+
+        pill.onStartNow = { [weak self] in self?.scheduler.startOverlayNow() }
+        pill.onSnooze = { [weak self] s in self?.scheduler.snooze(s) }
+
+        overlay.onAdjustingChange = { [weak self] held in self?.scheduler.holdOverlay(held) }
+        overlay.onDurationApply = { [weak self] s in self?.scheduler.setOverlayLength(s) }
+        overlay.onDone = { r in DoneLog.add(for: r.id) }
+        routeOverlayToScheduler()
+        toasts.onDone = { r in DoneLog.add(for: r.id) }
+
+        settingsWindow.actions = SettingsActions(
+            preview: { [weak self] r in self?.preview(r) },
+            checkForUpdates: { [weak self] in self?.updater.checkInteractively() },
+            finishSetup: { AppSettings.shared.hasCompletedSetup = true }
+        )
+        settingsWindow.onFocusChange = { [weak self] focused in self?.scheduler.uiHold = focused }
 
         scheduler.onPhaseChange = { [weak self] old, new in
             guard let self else { return }
-            if new != .warning { reminder.hide() }
-            if new != .working { nudges.hideAll() }   // the eye reminder takes the same spot
-            if old == .onBreak {
+            if case .warning = new {} else { pill.hide() }
+            if new != .idle { toasts.hideAll() }   // the pill and overlay take the same spot
+            if case .overlay = old {
                 overlay.hide()
                 NSSound(named: "Glass")?.play()
             }
@@ -64,18 +86,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let self else { return }
             switch scheduler.phase {
             case .warning:
-                reminder.show(
-                    remaining: scheduler.remaining,
-                    total: scheduler.config.warningLead,
-                    breakDuration: scheduler.config.breakDuration
-                )
-            case .onBreak:
-                overlay.show(breakDuration: Int(scheduler.config.breakDuration))
-                overlay.update(remaining: scheduler.breakRemaining, total: scheduler.config.breakDuration)
-            case .working:
-                if scheduler.inCall { nudges.hideAll() }
+                if let r = scheduler.activeReminder {
+                    pill.show(r, remaining: scheduler.remaining(r),
+                              total: TimeInterval(AppSettings.shared.earlyWarningSeconds))
+                }
+            case .overlay:
+                if let r = scheduler.activeReminder {
+                    overlay.show(r)
+                    overlay.update(remaining: scheduler.overlayRemaining, total: scheduler.overlayTotal)
+                }
+            case .idle:
+                if scheduler.inCall { toasts.hideAll() }
             }
             refreshStatusItem()
+        }
+    }
+
+    private func routeOverlayToScheduler() {
+        overlay.onSkip = { [weak self] in self?.scheduler.endOverlay() }
+        overlay.onFinishAfterDone = { [weak self] in self?.scheduler.endOverlay() }
+    }
+
+    /// "Show now" from settings or the editor's Preview.
+    private func preview(_ r: Reminder) {
+        if r.mode == .toast {
+            toasts.show(r)
+        } else if !scheduler.isPaused, r.enabled, store.reminder(id: r.id) == r {
+            scheduler.showNow(r)
+        } else if !overlay.isVisible {
+            // Unsaved draft, disabled or paused: not the scheduler's business, so show a short demo.
+            overlay.show(r)
+            overlay.update(remaining: TimeInterval(r.overlaySeconds), total: TimeInterval(r.overlaySeconds))
+            let close: () -> Void = { [weak self] in
+                guard let self, overlay.isVisible else { return }
+                overlay.hide()
+                routeOverlayToScheduler()
+            }
+            overlay.onSkip = close
+            overlay.onFinishAfterDone = close
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5, execute: close)
         }
     }
 
@@ -106,56 +155,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func setUpStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        if let button = statusItem.button {
-            button.font = .monospacedDigitSystemFont(ofSize: 13, weight: .medium)
-        }
+        statusItem.button?.font = .monospacedDigitSystemFont(ofSize: 13, weight: .medium)
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
     }
 
-    /// Text only: the time left, or a word for the current state.
+    /// Text only: the time to the next reminder, or a word for the current state.
     private func refreshStatusItem() {
         guard let button = statusItem?.button else { return }
         let title: String
-
         if scheduler.isPaused {
             title = "Paused"
         } else {
             switch scheduler.phase {
-            case .onBreak:
-                title = "\(Int(scheduler.breakRemaining.rounded(.up)))s"
+            case .overlay:
+                title = "\(Int(scheduler.overlayRemaining.rounded(.up)))s"
             case .warning:
-                title = formatClock(scheduler.remaining)
-            case .working where scheduler.inCall:
+                title = scheduler.activeReminder.map { formatClock(scheduler.remaining($0)) } ?? ""
+            case .idle where scheduler.inCall:
                 title = "In call"
-            case .working:
-                let r = scheduler.remaining
-                title = r >= 60 ? "\(Int((r / 60).rounded(.up)))m" : "\(Int(r.rounded(.up)))s"
+            case .idle:
+                title = scheduler.next().map { Self.short($0.1) } ?? "Off"
             }
         }
-
-        button.image = nil
-        button.title = title
+        button.title = updater.available == nil ? title : "\(title) •"
         button.setAccessibilityLabel("Healthy Pops: \(statusDescription())")
-        statusLine.title = statusDescription()
+    }
+
+    private static func short(_ r: TimeInterval) -> String {
+        r >= 60 ? "\(Int((r / 60).rounded(.up)))m" : "\(Int(r.rounded(.up)))s"
     }
 
     private func statusDescription() -> String {
         if let until = scheduler.pausedUntil {
             return "Paused until \(until.formatted(date: .omitted, time: .shortened))"
         }
-        if scheduler.isSuspended { return "Away – timer reset" }
-        switch scheduler.phase {
-        case .onBreak: return "Break in progress"
-        case .warning: return "Break starting…"
-        case .working:
-            if scheduler.inCall { return "In a call. Breaks will wait." }
-            let r = scheduler.remaining
-            return r >= 60
-                ? "Next break in \(Int((r / 60).rounded(.up))) min"
-                : "Next break in \(Int(r.rounded(.up))) sec"
+        if scheduler.isSuspended { return "Away – timers reset" }
+        if let r = scheduler.activeReminder {
+            if case .overlay = scheduler.phase { return "\(r.displayTitle) in progress" }
+            return "\(r.displayTitle) starting…"
         }
+        if scheduler.inCall { return "In a call. Reminders will wait." }
+        guard let (r, left) = scheduler.next() else { return "All reminders are off" }
+        let when = left >= 60 ? "\(Int((left / 60).rounded(.up))) min" : "\(Int(left.rounded(.up))) sec"
+        return "Next: \(r.displayTitle) in \(when)"
     }
 
     // MARK: - Menu
@@ -163,205 +207,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
-        statusLine.isEnabled = false
-        statusLine.title = statusDescription()
-        menu.addItem(statusLine)
-        menu.addItem(.separator())
-
-        if scheduler.config.waterEnabled {
-            let waterCount = NSMenuItem(title: "Water today: \(WaterLog.today) / \(WaterLog.dailyGoal) glasses",
-                                        action: nil, keyEquivalent: "")
-            waterCount.isEnabled = false
-            menu.addItem(waterCount)
-            menu.addItem(item("I Drank Water", #selector(drankWaterFromMenu), key: "w"))
-            menu.addItem(.separator())
-        }
-
-        let breakNow = item("Take a Break Now", #selector(takeBreakNow), key: "b")
-        breakNow.isEnabled = !scheduler.isPaused && scheduler.phase != .onBreak
-        menu.addItem(breakNow)
-        menu.addItem(item("Reset Timer", #selector(resetTimer), key: "r"))
-        menu.addItem(.separator())
-
-        let remindersHeader = NSMenuItem(title: "Reminders", action: nil, keyEquivalent: "")
-        remindersHeader.isEnabled = false
-        menu.addItem(remindersHeader)
-        let waterToggle = item("Water Reminders", #selector(toggleWater), key: "")
-        waterToggle.state = scheduler.config.waterEnabled ? .on : .off
-        menu.addItem(waterToggle)
-        let postureToggle = item("Posture Reminders", #selector(togglePosture), key: "")
-        postureToggle.state = scheduler.config.postureEnabled ? .on : .off
-        menu.addItem(postureToggle)
-        let callToggle = item("Hold Breaks During Calls", #selector(toggleHoldDuringCalls), key: "")
-        callToggle.state = scheduler.config.holdDuringCalls ? .on : .off
-        menu.addItem(callToggle)
-        let custom = NSMenuItem(title: "Custom Popups", action: nil, keyEquivalent: "")
-        custom.submenu = customPopupsMenu()
-        menu.addItem(custom)
-        menu.addItem(.separator())
-
-        let timersHeader = NSMenuItem(title: "Timers", action: nil, keyEquivalent: "")
-        timersHeader.isEnabled = false
-        menu.addItem(timersHeader)
-        menu.addItem(.stepper(title: "Screen time", value: minutes(scheduler.config.workInterval)) { [weak self] dir in
-            guard let self else { return "" }
-            scheduler.setWorkInterval(Self.snap(scheduler.config.workInterval, step: 5 * 60, dir: dir))
-            return minutes(scheduler.config.workInterval)
-        })
-        menu.addItem(.stepper(title: "Look away", value: seconds(scheduler.config.breakDuration)) { [weak self] dir in
-            guard let self else { return "" }
-            scheduler.setBreakDuration(Self.snap(scheduler.config.breakDuration, step: 5, dir: dir))
-            return seconds(scheduler.config.breakDuration)
-        })
-        if scheduler.config.waterEnabled {
-            menu.addItem(.stepper(title: "Water", value: minutes(scheduler.config.waterInterval)) { [weak self] dir in
-                guard let self else { return "" }
-                scheduler.setWaterInterval(Self.snap(scheduler.config.waterInterval, step: 15 * 60, dir: dir))
-                return minutes(scheduler.config.waterInterval)
-            })
-        }
-        if scheduler.config.postureEnabled {
-            menu.addItem(.stepper(title: "Posture", value: minutes(scheduler.config.postureInterval)) { [weak self] dir in
-                guard let self else { return "" }
-                scheduler.setPostureInterval(Self.snap(scheduler.config.postureInterval, step: 5 * 60, dir: dir))
-                return minutes(scheduler.config.postureInterval)
-            })
-        }
+        let status = NSMenuItem(title: statusDescription(), action: nil, keyEquivalent: "")
+        status.isEnabled = false
+        menu.addItem(status)
         menu.addItem(.separator())
 
         if scheduler.isPaused {
-            menu.addItem(item("Resume", #selector(resume), key: ""))
+            menu.addItem(item("Resume", #selector(resume)))
         } else {
             let pauseMenu = NSMenu()
             for (title, minutes) in [("30 Minutes", 30), ("1 Hour", 60), ("2 Hours", 120)] {
-                let i = item(title, #selector(pauseFor(_:)), key: "")
+                let i = item(title, #selector(pauseFor(_:)))
                 i.tag = minutes
                 pauseMenu.addItem(i)
             }
-            pauseMenu.addItem(item("Until Tomorrow", #selector(pauseUntilTomorrow), key: ""))
+            pauseMenu.addItem(item("Until Tomorrow", #selector(pauseUntilTomorrow)))
             let pause = NSMenuItem(title: "Pause", action: nil, keyEquivalent: "")
             pause.submenu = pauseMenu
             menu.addItem(pause)
         }
+        menu.addItem(item("Settings…", #selector(openSettings), key: ","))
+        if let release = updater.available {
+            menu.addItem(item("Update to \(release.version)…", #selector(installUpdate)))
+        } else {
+            menu.addItem(item("Check for Updates…", #selector(checkForUpdates)))
+        }
         menu.addItem(.separator())
-
-        let login = item("Launch at Login", #selector(toggleLaunchAtLogin), key: "")
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        menu.addItem(login)
         menu.addItem(item("Quit Healthy Pops", #selector(quit), key: "q"))
     }
 
-    /// Next multiple of `step` in direction `dir`, so odd values (e.g. 9 s from the dial) land on the grid.
-    private static func snap(_ value: TimeInterval, step: TimeInterval, dir: Int) -> TimeInterval {
-        dir > 0
-            ? (value / step).rounded(.down) * step + step
-            : (value / step).rounded(.up) * step - step
-    }
-
-    private func minutes(_ s: TimeInterval) -> String { "\(Int(s / 60)) min" }
-    private func seconds(_ s: TimeInterval) -> String { "\(Int(s)) s" }
-
-    private func item(_ title: String, _ action: Selector, key: String) -> NSMenuItem {
+    private func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
         let i = NSMenuItem(title: title, action: action, keyEquivalent: key)
         i.target = self
         return i
     }
 
-    @discardableResult
-    private func logWater() -> Int {
-        let count = WaterLog.addGlass()
-        scheduler.drankWater()
-        return count
+    @objc private func openSettings() { settingsWindow.show() }
+    @objc private func checkForUpdates() { updater.checkInteractively() }
+    @objc private func installUpdate() {
+        if let release = updater.available { updater.offerInstall(release) }
     }
-
-    @objc private func drankWaterFromMenu() { logWater() }
-    // MARK: - Custom popups
-
-    private func customPopupsMenu() -> NSMenu {
-        let menu = NSMenu()
-        menu.addItem(item("New Popup…", #selector(newCustomPopup), key: "n"))
-        let popups = customStore.popups
-        if !popups.isEmpty { menu.addItem(.separator()) }
-        for popup in popups {
-            let row = NSMenuItem(title: "\(popup.title)  ·  \(popup.intervalLabel)", action: nil, keyEquivalent: "")
-            row.image = NSImage(systemSymbolName: popup.symbol, accessibilityDescription: nil)
-            if !popup.enabled {
-                row.attributedTitle = NSAttributedString(
-                    string: "\(popup.title)  ·  off",
-                    attributes: [.foregroundColor: NSColor.secondaryLabelColor])
-            }
-            let sub = NSMenu()
-            let enabled = customItem("Enabled", #selector(toggleCustomPopup(_:)), popup)
-            enabled.state = popup.enabled ? .on : .off
-            sub.addItem(enabled)
-            sub.addItem(customItem("Edit…", #selector(editCustomPopup(_:)), popup))
-            sub.addItem(customItem("Show Now", #selector(previewCustomPopup(_:)), popup))
-            sub.addItem(.separator())
-            sub.addItem(customItem("Delete", #selector(deleteCustomPopup(_:)), popup))
-            row.submenu = sub
-            menu.addItem(row)
-        }
-        return menu
-    }
-
-    private func customItem(_ title: String, _ action: Selector, _ popup: CustomPopup) -> NSMenuItem {
-        let i = item(title, action, key: "")
-        i.representedObject = popup.id
-        return i
-    }
-
-    private func customPopup(from sender: NSMenuItem) -> CustomPopup? {
-        (sender.representedObject as? UUID).flatMap(customStore.popup(id:))
-    }
-
-    private func openEditor(_ popup: CustomPopup?) {
-        scheduler.uiHold = true
-        nudges.hideAll()
-        editor.open(editing: popup)
-    }
-
-    @objc private func newCustomPopup() { openEditor(nil) }
-
-    @objc private func editCustomPopup(_ sender: NSMenuItem) {
-        guard let popup = customPopup(from: sender) else { return }
-        openEditor(popup)
-    }
-
-    @objc private func previewCustomPopup(_ sender: NSMenuItem) {
-        guard let popup = customPopup(from: sender) else { return }
-        nudges.show(.custom(popup))
-    }
-
-    @objc private func toggleCustomPopup(_ sender: NSMenuItem) {
-        guard var popup = customPopup(from: sender) else { return }
-        popup.enabled.toggle()
-        customStore.upsert(popup)
-        scheduler.resetCustom(id: popup.id)
-        if !popup.enabled { nudges.hideCustom(id: popup.id) }
-    }
-
-    @objc private func deleteCustomPopup(_ sender: NSMenuItem) {
-        guard let popup = customPopup(from: sender) else { return }
-        customStore.remove(id: popup.id)
-        nudges.hideCustom(id: popup.id)
-    }
-
-    @objc private func toggleHoldDuringCalls() {
-        scheduler.setHoldDuringCalls(!scheduler.config.holdDuringCalls)
-    }
-
-    @objc private func toggleWater() {
-        scheduler.setWaterEnabled(!scheduler.config.waterEnabled)
-        if !scheduler.config.waterEnabled { nudges.hide(.water) }
-    }
-
-    @objc private func togglePosture() {
-        scheduler.setPostureEnabled(!scheduler.config.postureEnabled)
-        if !scheduler.config.postureEnabled { nudges.hide(.posture) }
-    }
-
-    @objc private func takeBreakNow() { scheduler.startBreak(manual: true) }
-    @objc private func resetTimer() { scheduler.resetCycle() }
     @objc private func resume() { scheduler.resume() }
 
     @objc private func pauseFor(_ sender: NSMenuItem) {
@@ -372,23 +257,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let cal = Calendar.current
         let tomorrow = cal.startOfDay(for: cal.date(byAdding: .day, value: 1, to: Date())!)
         scheduler.pause(until: tomorrow)
-    }
-
-    @objc private func toggleLaunchAtLogin() {
-        let service = SMAppService.mainApp
-        do {
-            if service.status == .enabled {
-                try service.unregister()
-            } else {
-                try service.register()
-            }
-        } catch {
-            let alert = NSAlert()
-            alert.messageText = "Couldn't change Launch at Login"
-            alert.informativeText = "\(error.localizedDescription)\n\nMove Healthy Pops.app to /Applications and try again."
-            NSApp.activate(ignoringOtherApps: true)
-            alert.runModal()
-        }
     }
 
     @objc private func quit() { NSApp.terminate(nil) }

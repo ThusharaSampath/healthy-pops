@@ -52,7 +52,9 @@ struct PillButtonStyle: ButtonStyle {
         let configuration: Configuration
         let filled: Bool
         let fontSize: CGFloat
-        @State private var hovering = false
+        // An ObservableObject instead of @State: on the macOS 27 SDK @State needs Xcode's macro plugin.
+        @StateObject private var hover = HoverState()
+        private var hovering: Bool { hover.on }
 
         var body: some View {
             configuration.label
@@ -70,7 +72,7 @@ struct PillButtonStyle: ButtonStyle {
                 .scaleEffect(configuration.isPressed ? 0.97 : 1)
                 .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
                 .animation(.easeOut(duration: 0.15), value: hovering)
-                .onHover { hovering = $0 }
+                .onHover { hover.on = $0 }
         }
 
         private var fillOpacity: Double {
@@ -85,6 +87,7 @@ struct PillButtonStyle: ButtonStyle {
 /// The pink clock badge from the reminder pill. `progress` (0...1) drives the hand.
 struct ClockBadge: View {
     var progress: Double
+    var colors: [Color] = [Palette.pink, Palette.coral, Palette.peach]
 
     var body: some View {
         GeometryReader { geo in
@@ -93,7 +96,7 @@ struct ClockBadge: View {
                 Circle()
                     .fill(
                         LinearGradient(
-                            colors: [Palette.pink, Palette.coral, Palette.peach],
+                            colors: colors,
                             startPoint: .bottomLeading,
                             endPoint: .topTrailing
                         )
@@ -125,7 +128,7 @@ struct ClockBadge: View {
                     .frame(width: size * 0.09, height: size * 0.09)
             }
             .frame(width: size, height: size)
-            .shadow(color: Palette.pink.opacity(0.45), radius: 8, y: 2)
+            .shadow(color: (colors.first ?? Palette.pink).opacity(0.45), radius: 8, y: 2)
         }
     }
 }
@@ -149,4 +152,8 @@ struct KeyCap: View {
             .background(RoundedRectangle(cornerRadius: 5).fill(Color.white.opacity(0.1)))
             .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
     }
+}
+
+final class HoverState: ObservableObject {
+    @Published var on = false
 }
