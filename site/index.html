@@ -68,7 +68,7 @@
     {"@type": "Question", "name": "Can I change the timings?",
      "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open Settings from the menu bar to change every reminder's interval and length, switch it between a small popup and a full-screen overlay, or turn it off."}},
     {"@type": "Question", "name": "Can I make my own reminders?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Custom Popups in the menu opens a keyboard-friendly editor where you pick a title, message, icon, colour and how often it appears, measured in screen time."}}
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open Settings from the menu bar and click New Reminder. Pick a title, messages, icon, colour, how often it appears (measured in screen time) and whether it shows as a small popup or a full-screen overlay."}}
   ]
 }
 </script>
@@ -282,32 +282,36 @@
   .code .c { color: var(--faint); }
   code { font: 0.92em ui-monospace, "SF Mono", Menlo, monospace; background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 5px; }
   .code code { background: none; padding: 0; font: inherit; }
+  .meta.install { line-height: 1.9; }
+  .meta.install code { word-break: break-all; user-select: all; }
   .faq a, .section-head .sub a { color: var(--text); }
 
   /* Custom popups showcase */
   .custom-grid { display: grid; grid-template-columns: 6fr 5fr; gap: 56px; align-items: center; }
-  .editor-mock { border-radius: 24px; padding: 26px; border: 1px solid rgba(255,255,255,.12);
-                 background: linear-gradient(180deg, rgba(40,38,58,.92), rgba(28,27,42,.95)); box-shadow: 0 40px 100px rgba(0,0,0,.5); }
-  .ed-title { text-align: center; font-weight: 650; font-size: 19px; margin-bottom: 18px; color: rgba(255,255,255,.9); }
-  .ed-row { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 14px; margin-bottom: 8px; border-radius: 12px;
-            background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); }
-  .ed-row.active { border: 1.5px solid transparent;
-                   background: linear-gradient(#302e42, #302e42) padding-box, var(--grad) border-box; }
-  .ed-label { width: 56px; flex: none; font-size: 12px; color: var(--faint); font-weight: 500; }
-  .ed-value { font-weight: 600; }
-  .ed-value.muted { font-weight: 400; color: rgba(255,255,255,.75); font-size: 15px; }
-  .caret { display: inline-block; width: 2px; height: 1.05em; background: #fff; margin-left: 2px; vertical-align: -3px; animation: blink 1.1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
-  .ed-icons { display: flex; gap: 6px; flex-wrap: wrap; }
-  .ed-icons span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: rgba(255,255,255,.06); }
-  .ed-icons span.on { background: linear-gradient(45deg, #6a4cf0, #b18cff); box-shadow: 0 0 0 2px rgba(255,255,255,.08); }
-  .ed-swatches { display: flex; gap: 10px; }
-  .ed-swatches span { width: 20px; height: 20px; border-radius: 50%; }
-  .ed-swatches span.on { box-shadow: 0 0 0 2px #2b2a3a, 0 0 0 4px rgba(255,255,255,.9); }
-  .ed-step { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .ed-step i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.12); font-size: 14px; }
-  .ed-step small { color: var(--faint); font-weight: 400; font-size: 13px; }
-  .ed-actions { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+  .settings-mock { border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,.12);
+                   background: #232230; box-shadow: 0 40px 100px rgba(0,0,0,.5); font-size: 14px; }
+  .settings-mock .window-bar { position: relative; }
+  .settings-mock .window-bar span { position: absolute; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.55); }
+  .set-body { padding: 6px 18px 18px; }
+  .set-head { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 4px 8px; font-weight: 650; color: rgba(255,255,255,.88); }
+  .set-new { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.6); }
+  .set-group { border-radius: 10px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.035); }
+  .set-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+  .set-row + .set-row { border-top: 1px solid rgba(255,255,255,.07); }
+  .set-row.off .set-badge, .set-row.off .set-name { opacity: .45; }
+  .set-badge { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 14px;
+               background: linear-gradient(45deg, var(--c2), var(--c1)); }
+  .set-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .set-name b { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .set-name small { font-size: 12px; color: var(--faint); }
+  .set-seg { display: inline-flex; padding: 2px; border-radius: 7px; background: rgba(255,255,255,.07); font-size: 12px; }
+  .set-seg span { padding: 3px 9px; border-radius: 5px; color: rgba(255,255,255,.7); }
+  .set-seg span.on { background: rgba(255,255,255,.2); color: #fff; }
+  .set-btn { font-size: 11px; color: rgba(255,255,255,.5); }
+  .set-switch { width: 32px; height: 19px; flex: none; border-radius: 999px; background: rgba(255,255,255,.16); position: relative; }
+  .set-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #e9e9ee; transition: left .2s; }
+  .set-switch.on { background: #3b82f6; }
+  .set-switch.on::after { left: 15px; }
   .toast-stack { display: flex; flex-direction: column; gap: 18px; }
   .toast-stack .toast { animation: float 6s ease-in-out infinite; }
   .toast-stack .toast:nth-child(2) { margin-left: 44px; animation-delay: -2s; }
@@ -359,9 +363,9 @@
     .grid { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 640px) {
-    .editor-mock { padding: 18px; }
-    .ed-icons span:nth-child(n+7) { display: none; }
-    .ed-step small { display: none; }
+    .set-body { padding: 4px 10px 12px; }
+    .set-btn { display: none; }
+    .set-seg span { padding: 3px 6px; }
     nav a:not(.nav-cta) { display: none; }
     .grid, .rule { grid-template-columns: 1fr; }
     .menubar .left span, .menubar .right .opt { display: none; }
@@ -403,9 +407,9 @@
       <a class="ghost" href="https://github.com/ThusharaSampath/healthy-pops" style="gap:10px;align-items:center"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Fork on GitHub</a>
     </div>
     <p class="meta">Version <span data-version>1.2.1</span> · macOS 13+ · Apple Silicon &amp; Intel · under 1 MB</p>
-    <p class="meta">Or install from Terminal: <code>curl -fsSL https://github.com/ThusharaSampath/healthy-pops/releases/latest/download/install.sh | bash</code></p>
+    <p class="meta install">Or install from Terminal:<br><code>curl -fsSL https://github.com/ThusharaSampath/healthy-pops/releases/latest/download/install.sh | bash</code></p>
 
-    <div class="desk" role="img" aria-label="The Healthy Pops reminder dropping in below the Mac menu bar: get ready to look away for 20 seconds">
+    <div class="desk" role="img" aria-label="The Healthy Pops early-warning pill dropping in below the Mac menu bar: eye break for 20 seconds, get ready">
       <div class="menubar">
         <div class="left"><svg width="13" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.61 2.79-.41 6.92 1.16 9.18.77 1.11 1.68 2.35 2.88 2.3 1.16-.05 1.6-.75 2.99-.75 1.4 0 1.79.75 3.01.73 1.24-.02 2.03-1.13 2.79-2.24.88-1.29 1.24-2.53 1.26-2.6-.03-.01-2.42-.93-2.47-3.68zM14.1 5.86c.64-.78 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.77-.97 2.82 1.03.08 2.07-.52 2.71-1.28z"/></svg><b>Code</b><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
         <div class="right"><span class="status">20m</span><span class="opt">Wi‑Fi</span><span class="opt">🔋</span><span>Fri 9:41</span></div>
@@ -415,11 +419,11 @@
           <div class="clock"></div>
           <div>
             <div class="time">00:05</div>
-            <div class="msg">Get ready to look away for 20 seconds.</div>
+            <div class="msg">Eye break for 20 seconds. Get ready.</div>
           </div>
         </div>
         <div class="chips">
-          <span class="chip primary">Start this break now <kbd>B</kbd></span>
+          <span class="chip primary">Start now <kbd>B</kbd></span>
           <span class="chip">+1m <kbd>1</kbd></span>
           <span class="chip">+5m <kbd>2</kbd></span>
           <span class="chip">+15m <kbd>3</kbd></span>
@@ -495,11 +499,11 @@
               <div class="clock"></div>
               <div>
                 <div class="time">00:03</div>
-                <div class="msg">Get ready to look away for 20 seconds.</div>
+                <div class="msg">Eye break for 20 seconds. Get ready.</div>
               </div>
             </div>
             <div class="chips">
-              <span class="chip primary">Start this break now <kbd>B</kbd></span>
+              <span class="chip primary">Start now <kbd>B</kbd></span>
               <span class="chip">+1m <kbd>1</kbd></span>
               <span class="chip">+5m <kbd>2</kbd></span>
             </div>
@@ -523,11 +527,12 @@
           <div class="window">
             <div class="window-bar"><i></i><i></i><i></i></div>
             <div class="screen" role="img" aria-label="Healthy Pops break screen: a calm blurred overlay saying 'Nothing here to look at' with a draining timeline bar and a Skip button">
+              <div class="screen-note" style="margin:0">👁 Eye break</div>
               <div class="screen-title">Nothing here to look at.</div>
               <div class="drain"><span></span></div>
               <div class="screen-skip">Skip</div>
               <div class="screen-note">or press Esc</div>
-              <div class="screen-hint"><kbd>T</kbd> adjust break length</div>
+              <div class="screen-hint"><kbd>T</kbd> adjust length</div>
             </div>
           </div>
         </div>
@@ -544,8 +549,8 @@
           <div class="glow"></div>
           <div class="window">
             <div class="window-bar"><i></i><i></i><i></i></div>
-            <div class="screen" role="img" aria-label="Break length dial set to 20 seconds, adjustable with arrow keys, drag or scroll">
-              <div class="screen-title small">Break length</div>
+            <div class="screen" role="img" aria-label="Eye break length dial set to 20 seconds, adjustable with arrow keys, drag or scroll">
+              <div class="screen-title small">Eye break length</div>
               <svg class="dial" viewBox="0 0 260 260" aria-hidden="true">
                 <defs><linearGradient id="dialg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ee8b5f"/></linearGradient></defs>
                 <g class="ticks"><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-135.0 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-110.5 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(-85.9 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-61.4 130 130)" class="on"/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(-36.8 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(-12.3 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(12.3 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(36.8 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(61.4 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(85.9 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="18" transform="rotate(110.5 130 130)" class=""/><line x1="130" y1="12" x2="130" y2="23" transform="rotate(135.0 130 130)" class=""/></g>
@@ -590,28 +595,49 @@
       <div class="section-head reveal">
         <div class="kicker grad-text">Custom popups</div>
         <h2 id="custom-h">Your health. Your popups.</h2>
-        <p class="sub">Eye drops at three? Wrist stretches every 45 minutes? A nudge to breathe before your next standup? Make your own popup in seconds, without touching the mouse.</p>
+        <p class="sub">Eye drops at three? Wrist stretches every 45 minutes? A nudge to breathe before your next standup? Make your own popup in seconds, and pick whether it slides in as a small popup or takes over the screen.</p>
       </div>
       <div class="custom-grid reveal">
-        <div class="editor-mock" role="img" aria-label="Healthy Pops custom popup editor: title Stretch your wrists, an icon picker, colour swatches and an interval of every 45 minutes of screen time">
-          <div class="ed-title">New custom popup</div>
-          <div class="ed-row"><span class="ed-label">Title</span><span class="ed-value">Stretch your wrists<span class="caret"></span></span></div>
-          <div class="ed-row"><span class="ed-label">Message</span><span class="ed-value muted">Ten slow circles each way.</span></div>
-          <div class="ed-row active"><span class="ed-label">Icon</span>
-            <span class="ed-icons"><span>🔔</span><span>💚</span><span>🌿</span><span class="on">🤲</span><span>☀️</span><span>🫁</span><span>🚶</span><span>☕</span><span>💊</span></span></div>
-          <div class="ed-row"><span class="ed-label">Colour</span>
-            <span class="ed-swatches">
-              <span style="background:linear-gradient(45deg,#ff4fa3,#ee8b5f)"></span>
-              <span style="background:linear-gradient(45deg,#4fe3b5,#1fa2c4)"></span>
-              <span style="background:linear-gradient(45deg,#5ac8fa,#3d7bf5)"></span>
-              <span class="on" style="background:linear-gradient(45deg,#6a4cf0,#b18cff)"></span>
-              <span style="background:linear-gradient(45deg,#ffd25a,#ff8a3d)"></span>
-              <span style="background:linear-gradient(45deg,#9be15d,#2fb67c)"></span>
-            </span></div>
-          <div class="ed-row"><span class="ed-label">Every</span><span class="ed-step"><i>−</i>45 min<i>+</i><small>of screen time</small></span></div>
-          <div class="ed-actions">
-            <span class="chip">Cancel <kbd>esc</kbd></span>
-            <span class="chip primary">Add popup <kbd>↩</kbd></span>
+        <div class="settings-mock" role="img" aria-label="Healthy Pops Settings window: a list of reminders (Eye break as an overlay, water and posture as popups, and a custom Stretch your wrists popup), each with a Popup or Overlay switch and an on/off toggle, plus general options">
+          <div class="window-bar"><i></i><i></i><i></i><span>Healthy Pops Settings</span></div>
+          <div class="set-body">
+            <div class="set-head"><span>Reminders</span><span class="set-new">＋ New Reminder</span></div>
+            <div class="set-group">
+          <div class="set-row">
+            <span class="set-badge" style="--c1:#ff4fa3;--c2:#ee8b5f">👁</span>
+            <span class="set-name"><b>Eye break</b><small>every 20 min · shows 20 s</small></span>
+            <span class="set-seg"><span>Popup</span><span class="on">Overlay</span></span>
+            <span class="set-btn" aria-hidden="true">▶</span>
+            <span class="set-switch on"></span>
+          </div>
+          <div class="set-row">
+            <span class="set-badge" style="--c1:#5ac8fa;--c2:#3d7bf5">💧</span>
+            <span class="set-name"><b>Time for some water</b><small>every 60 min · shows 8 s</small></span>
+            <span class="set-seg"><span class="on">Popup</span><span>Overlay</span></span>
+            <span class="set-btn" aria-hidden="true">▶</span>
+            <span class="set-switch on"></span>
+          </div>
+          <div class="set-row off">
+            <span class="set-badge" style="--c1:#4fe3b5;--c2:#1fa2c4">🧍</span>
+            <span class="set-name"><b>Straighten your back</b><small>every 30 min · shows 5 s</small></span>
+            <span class="set-seg"><span class="on">Popup</span><span>Overlay</span></span>
+            <span class="set-btn" aria-hidden="true">▶</span>
+            <span class="set-switch"></span>
+          </div>
+          <div class="set-row">
+            <span class="set-badge" style="--c1:#b18cff;--c2:#6a4cf0">🤲</span>
+            <span class="set-name"><b>Stretch your wrists</b><small>every 45 min · shows 6 s</small></span>
+            <span class="set-seg"><span class="on">Popup</span><span>Overlay</span></span>
+            <span class="set-btn" aria-hidden="true">▶</span>
+            <span class="set-switch on"></span>
+          </div>
+            </div>
+            <div class="set-head"><span>General</span></div>
+            <div class="set-group">
+              <div class="set-row"><span class="set-name"><b>Early warning before overlays</b></span><span class="set-switch on"></span></div>
+              <div class="set-row"><span class="set-name"><b>Hold reminders during calls</b></span><span class="set-switch on"></span></div>
+              <div class="set-row"><span class="set-name"><b>Launch at login</b></span><span class="set-switch on"></span></div>
+            </div>
           </div>
         </div>
 
@@ -634,11 +660,11 @@
         </div>
       </div>
       <ul class="perks reveal" aria-label="Custom popup features">
-        <li>⌨️ Keyboard first: Tab, arrows, Return</li>
-        <li>🎨 16 icons, 6 colours</li>
+        <li>🪟 Popup or full-screen overlay, per reminder</li>
+        <li>🎨 19 icons, 6 colours, rotating messages</li>
         <li>⏱️ Every 5 min to 4 h of screen time</li>
         <li>📞 Quiet during calls, like everything else</li>
-        <li>🔁 Switch each one on or off from the menu</li>
+        <li>✅ Optional Done button with a daily count</li>
       </ul>
     </div>
   </section>
@@ -654,7 +680,7 @@
         <div class="card"><div class="ic">🧠</div><h3>Counts real screen time</h3><p>Lock your Mac, let it sleep or walk away, and the timer starts over. You only get breaks after you've actually been staring at the screen.</p></div>
         <div class="card"><div class="ic">📞</div><h3>Quiet during calls</h3><p>Mic or camera on, or sharing your screen? Breaks wait until the call ends, then show up a few seconds later.</p></div>
         <div class="card"><div class="ic">💧</div><h3>Water reminders</h3><p>About once an hour, a small popup with a silly line reminds you to drink. Log a glass with <kbd>⌃⌥D</kbd> and track your daily count.</p></div>
-        <div class="card"><div class="ic">🧍</div><h3>Posture nudges</h3><p>A short, funny reminder to straighten up. Turn it off any time from the menu.</p></div>
+        <div class="card"><div class="ic">🧍</div><h3>Posture nudges</h3><p>A short, funny reminder to straighten up. Turn it off any time in Settings.</p></div>
         <div class="card"><div class="ic">⌨️</div><h3>Keyboard first</h3><p>Start, snooze, skip and adjust everything without touching the mouse.</p></div>
         <div class="card"><div class="ic">✨</div><h3>Your own popups</h3><p>Make reminders for anything: stretch, eye drops, a walk. Pick an icon, colour, interval, and whether it's a small popup or a full-screen overlay.</p></div>
         <div class="card"><div class="ic">🔒</div><h3>Private by design</h3><p>No account, no analytics, no special permissions. The only network call is a check for new versions on GitHub, which you can turn off.</p></div>
@@ -716,7 +742,7 @@ cd healthy-pops
         <details><summary>Why does macOS warn me when I first open it?</summary><p>The app is not notarized with a paid Apple Developer ID. Right-click Healthy Pops in Applications and choose <strong>Open</strong> the first time; after that it opens normally.</p></details>
         <details><summary>Can I change the timings?</summary><p>Yes. Open Settings from the menu bar to change every reminder's interval and length, switch it between a small popup and a full-screen overlay, or turn it off.</p></details>
         <details><summary>How can I contribute?</summary><p>Fork the <a href="https://github.com/ThusharaSampath/healthy-pops">GitHub repository</a>, run <code>./build.sh --install</code> to build your copy, make your changes and open a pull request. Ideas and bug reports are welcome as issues too.</p></details>
-        <details><summary>Can I make my own reminders?</summary><p>Yes. <strong>Custom Popups</strong> in the menu opens a keyboard-friendly editor where you pick a title, message, icon, colour and how often it appears, measured in screen time.</p></details>
+        <details><summary>Can I make my own reminders?</summary><p>Yes. Open <strong>Settings</strong> from the menu bar and click <strong>New Reminder</strong>. Pick a title, messages, icon, colour, how often it appears (measured in screen time) and whether it shows as a small popup or a full-screen overlay.</p></details>
       </div>
     </div>
   </section>
